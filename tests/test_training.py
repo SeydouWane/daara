@@ -268,7 +268,7 @@ def test_editors_read_enrolments_and_administrators_correct_them(client, make_us
     certificate = Certificate.objects.create(enrollment=enrollment, holder_name="Awa")
     client.force_login(make_user("editeur", Role.EDITOR))
     response = client.get(reverse("dashboard:manage_list", args=["enrolments"]))
-    assert response.status_code == 200 and response.context["can_change"] is False
+    assert response.status_code == 200 and response.context["rows"][0]["url"] is None
     assert (
         client.get(reverse("dashboard:manage_edit", args=["certificates", certificate.pk]))
     ).status_code == 403

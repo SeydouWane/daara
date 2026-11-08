@@ -1,8 +1,9 @@
 """Pages publiques des formations et des webinaires (module M7).
 
 Le catalogue et la présentation d'une formation sont publics. Les séquences et les tests
-demandent un compte inscrit à la formation ; les éditeurs et les administrateurs y entrent en
-aperçu, sans inscription, pour relire avant de publier.
+demandent un compte inscrit à la formation ; qui peut modifier la formation (éditeur,
+administrateur, formateur, responsable de son axe) y entre en aperçu, sans inscription, pour
+la relire avant de la publier.
 """
 
 import datetime
@@ -12,7 +13,7 @@ from django.contrib import messages
 from django.contrib.auth.views import redirect_to_login
 from django.core.mail import send_mail
 from django.db.models import Count, Q
-from django.http import HttpResponse
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.template.loader import render_to_string
 from django.utils import timezone
@@ -35,9 +36,17 @@ def visible_courses():
     return Course.objects.filter(status=Course.Status.PUBLISHED).select_related("axis")
 
 
-def previews(user):
-    """Éditeurs et administrateurs : formations en brouillon et séquences sans inscription."""
-    return may(user, "change", Course)
+def previews(user, course):
+    """Qui peut modifier la formation la voit avant publication, séquences comprises."""
+    return may(user, "change", Course, course)
+
+
+def course_for(user, slug):
+    """Formation publiée, ou non publiée pour qui peut la modifier ; sinon 404."""
+    course = get_object_or_404(Course.objects.select_related("axis"), slug=slug)
+    if course.status != Course.Status.PUBLISHED and not previews(user, course):
+        raise Http404
+    return course
 
 
 def enrollment_for(user, course):
@@ -104,10 +113,8 @@ class CourseDetailView(DetailView):
     template_name = "training/course_detail.html"
     context_object_name = "course"
 
-    def get_queryset(self):
-        if previews(self.request.user):
-            return Course.objects.select_related("axis")
-        return visible_courses()
+    def get_object(self, queryset=None):
+        return course_for(self.request.user, self.kwargs["slug"])
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -117,7 +124,7 @@ class CourseDetailView(DetailView):
         sequences = list(course.sequences())
         context.update(
             enrollment=enrollment,
-            linkable=enrollment is not None or previews(self.request.user),
+            linkable=enrollment is not None or previews(self.request.user, course),
             modules=course.outline(),
             active_quizzes=set(course.active_quizzes().values_list("pk", flat=True)),
             final_quiz=course.active_quizzes().filter(module=None, sequence=None).first(),
@@ -156,14 +163,12 @@ class LearningMixin:
     """Séquences, tests et résultats : réservés aux inscrits, ouverts en aperçu aux éditeurs."""
 
     def dispatch(self, request, *args, **kwargs):
-        can_preview = previews(request.user)
-        courses = Course.objects.all() if can_preview else visible_courses()
-        self.course = get_object_or_404(courses, slug=kwargs["slug"])
+        self.course = course_for(request.user, kwargs["slug"])
         if not request.user.is_authenticated:
             return redirect_to_login(request.get_full_path())
         self.enrollment = enrollment_for(request.user, self.course)
         self.preview = self.enrollment is None
-        if self.preview and not can_preview:
+        if self.preview and not previews(request.user, self.course):
             messages.info(
                 request, _("Enrol in the course to follow its sequences and take its tests.")
             )
@@ -361,7 +366,10 @@ class CertificateView(DetailView):
 
 
 def visible_webinars():
-    return Webinar.objects.exclude(status=Webinar.Status.DRAFT).prefetch_related("speakers__user")
+    """Webinaires montrés au public : publiés ou annulés (pas les brouillons ni ceux à relire)."""
+    return Webinar.objects.filter(
+        status__in=[Webinar.Status.PUBLISHED, Webinar.Status.CANCELLED]
+    ).prefetch_related("speakers__user")
 
 
 class WebinarListView(ListView):
@@ -431,10 +439,14 @@ class WebinarDetailView(DetailView):
     template_name = "training/webinar_detail.html"
     context_object_name = "webinar"
 
-    def get_queryset(self):
-        if may(self.request.user, "change", Webinar):
-            return Webinar.objects.prefetch_related("speakers__user")
-        return visible_webinars()
+    def get_object(self, queryset=None):
+        webinar = get_object_or_404(
+            Webinar.objects.prefetch_related("speakers__user"), slug=self.kwargs["slug"]
+        )
+        hidden = webinar.status in (Webinar.Status.DRAFT, Webinar.Status.PENDING)
+        if hidden and not may(self.request.user, "change", Webinar, webinar):
+            raise Http404
+        return webinar
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

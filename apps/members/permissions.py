@@ -31,7 +31,8 @@ class Module(StrEnum):
     ADMINISTRATION = "administration"
 
 
-# Recopie exacte du tableau de la spec §3.2, colonne par colonne.
+# Recopie du tableau de la spec §3.2, colonne par colonne. Un écart, à la demande du porteur
+# de projet : le doctorant n'a pas accès aux indicateurs (ligne DASHBOARD).
 _COLUMNS = (
     VISITOR,
     Role.LEARNER,
@@ -55,7 +56,7 @@ _ROWS = {
     Module.TRAININGS:       ("L",   "L",      "L",      "LCM",    "V",     "LCMP",  "",     "L",    "A"),
     Module.REGISTRATIONS:   ("C",   "LM",     "L",      "L",      "L",     "L",     "",     "L",    "A"),
     Module.NEWS:            ("L",   "L",      "CM",     "CM",     "V",     "LCMP",  "",     "L",    "A"),
-    Module.DASHBOARD:       ("",    "",       "L",      "L",      "L",     "L",     "",     "L",    "A"),
+    Module.DASHBOARD:       ("",    "",       "",       "L",      "L",     "L",     "",     "L",    "A"),
     Module.ADMINISTRATION:  ("",    "",       "",       "",       "",      "",      "",     "",     "A"),
 }
 # fmt: on
@@ -148,9 +149,149 @@ def is_back_office(user):
     return user.is_authenticated and can(user, "P", Module.EDITORIAL_PAGES)
 
 
-def may(user, action, model):
-    """`action` (view, add, change, delete) permise à `user` sur `model` dans l'espace."""
-    if not is_back_office(user):
+# Équipe de recherche : doctorants, chercheurs et responsables d'axe ne sont pas des visiteurs.
+# Dans leur espace, ils voient tous les contenus de l'équipe (L), en ajoutent selon la matrice
+# (C) et modifient les leurs (M) ; le responsable d'axe valide (V) et, pour les profils,
+# modifie (M) dans son axe seulement. Supprimer reste réservé à l'administrateur.
+TEAM_ROLES = frozenset({Role.PHD_STUDENT, Role.RESEARCHER, Role.AXIS_LEAD})
+CONTRIBUTOR_ROLES = frozenset({Role.PHD_STUDENT, Role.RESEARCHER})
+BACK_OFFICE_ROLES = frozenset({Role.EDITOR, Role.ADMIN})
+TEAM_CONTENTS = frozenset(
+    {
+        "research.publication",
+        "research.dataset",
+        "research.aimodel",
+        "projects.project",
+        "training.course",
+        "training.webinar",
+        "news.newsitem",
+        "members.member",
+    }
+)
+# Éléments d'une formation : construire une formation, c'est la modifier. Chemin vers elle.
+COURSE_PARTS = {
+    "training.coursemodule": ("course",),
+    "training.sequence": ("module", "course"),
+    "training.quiz": ("course",),
+    "training.question": ("quiz", "course"),
+}
+# Ce qui fait d'un contenu celui d'un membre, en plus de l'avoir créé : auteurs, porteur,
+# formateurs, intervenants. Son propre profil se modifie dans « Mon profil ».
+OWNERS = {
+    "research.publication": "members",
+    "research.dataset": "members",
+    "research.aimodel": "members",
+    "projects.project": "lead",
+    "training.course": "instructors",
+    "training.webinar": "speakers",
+}
+
+
+def _role_letters(user, module, roles, axes=None):
+    """Lettres données par les rôles actifs de `user` parmi `roles`. Un rôle de responsable
+    d'axe ne compte que si son axe est dans `axes` (None : n'importe lequel)."""
+    letters = set()
+    for assignment in active_assignments(user):
+        if assignment.role not in roles:
+            continue
+        if assignment.role == Role.AXIS_LEAD and axes is not None:
+            if assignment.axis_id not in axes:
+                continue
+        letters.update(MATRIX[module][assignment.role])
+    if "A" in letters:
+        return set(ALL)
+    member = getattr(user, "member", None)
+    if member is not None and member.status == Member.Status.ALUMNI:
+        letters -= WRITE
+    return letters
+
+
+def back_office_letters(user, module):
+    if user.is_superuser:
+        return set(ALL)
+    return _role_letters(user, module, BACK_OFFICE_ROLES)
+
+
+def is_team(user):
+    return any(assignment.role in TEAM_ROLES for assignment in active_assignments(user))
+
+
+def axes_of(obj):
+    """Axes d'un contenu : son axe, ou ceux d'un profil."""
+    if getattr(obj, "axis_id", None):
+        return {obj.axis_id}
+    if isinstance(obj, Member) and obj.pk:
+        return set(obj.axes.values_list("pk", flat=True))
+    return set()
+
+
+def owns(user, obj):
+    """`obj` est un contenu de `user` : il l'a créé, ou en est auteur, porteur, formateur…"""
+    if obj.pk is None:
+        return True  # contenu en cours de création
+    if getattr(obj, "created_by_id", None) == user.pk:
+        return True
+    member = getattr(user, "member", None)
+    relation = OWNERS.get(obj._meta.label_lower)
+    if member is None or relation is None:
         return False
-    module, exceptions = MANAGE_RULES[model._meta.label_lower]
-    return can(user, exceptions.get(action, MANAGE_LETTERS[action]), module)
+    if relation == "lead":
+        return obj.lead_id == member.pk
+    return getattr(obj, relation).filter(pk=member.pk).exists()
+
+
+def _course_of(obj):
+    for name in COURSE_PARTS[obj._meta.label_lower]:
+        obj = getattr(obj, name)
+    return obj
+
+
+def may(user, action, model, obj=None):
+    """`action` (view, add, change, delete) permise à `user` sur `model` dans l'espace, ou
+    sur le contenu `obj` (en cours de création pour un ajout)."""
+    if not user.is_authenticated:
+        return False
+    label = model._meta.label_lower
+    module, exceptions = MANAGE_RULES[label]
+    letter = exceptions.get(action, MANAGE_LETTERS[action])
+    if letter in back_office_letters(user, module):
+        return True
+    if label in COURSE_PARTS:
+        if obj is None:
+            return False
+        course = _course_of(obj)
+        return may(user, "change", type(course), course)
+    if label not in TEAM_CONTENTS or not is_team(user):
+        return False
+    own = _role_letters(user, module, CONTRIBUTOR_ROLES)
+    if action == "view":
+        return "L" in granted(user, module)
+    if action == "add":
+        return letter in own | _role_letters(user, module, {Role.AXIS_LEAD})
+    if action == "change":
+        if obj is None:  # au moins un contenu de ce type
+            return bool({"M", "V"} & (own | _role_letters(user, module, {Role.AXIS_LEAD})))
+        if "M" in own and owns(user, obj):
+            return True
+        return bool({"M", "V"} & _role_letters(user, module, {Role.AXIS_LEAD}, axes_of(obj)))
+    return False
+
+
+def may_publish(user, obj):
+    """`user` peut rendre `obj` public sans passer par la validation : l'éditeur ou
+    l'administrateur (P), le responsable de son axe (V), ou son auteur s'il a P (chercheur)."""
+    module = MANAGE_RULES[obj._meta.label_lower][0]
+    if "P" in back_office_letters(user, module):
+        return True
+    if "V" in _role_letters(user, module, {Role.AXIS_LEAD}, axes_of(obj)):
+        return True
+    return "P" in _role_letters(user, module, CONTRIBUTOR_ROLES) and owns(user, obj)
+
+
+def publishes_somewhere(user, model):
+    """`user` peut publier au moins un contenu de ce type (choix de statut proposés)."""
+    module = MANAGE_RULES[model._meta.label_lower][0]
+    letters = back_office_letters(user, module) | _role_letters(
+        user, module, CONTRIBUTOR_ROLES | {Role.AXIS_LEAD}
+    )
+    return bool({"P", "V"} & letters)

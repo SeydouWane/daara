@@ -44,7 +44,7 @@
                   {% if cell.value %}<img src="{{ cell.value.url }}" alt="" class="size-10 rounded-lg bg-white object-contain ring-1 ring-stone-200">{% else %}<span class="flex size-10 items-center justify-center rounded-lg bg-stone-100 text-stone-400">—</span>{% endif %}
                 {% elif cell.kind == "bool" %}
                   {% if cell.value %}<span class="text-brand-700">{% include "components/icon.html" with name="check" class="size-4" %}<span class="sr-only">{% translate "Yes" %}</span></span>{% else %}<span class="text-stone-400">—</span>{% endif %}
-                {% elif can_change and forloop.first or can_change and forloop.counter == 2 and row.cells.0.kind == "image" %}
+                {% elif row.url and forloop.first or row.url and forloop.counter == 2 and row.cells.0.kind == "image" %}
                   <a href="{{ row.url }}" class="font-medium text-brand-800 hover:underline">{{ cell.value|default:"—"|truncatechars:90 }}</a>
                 {% else %}
                   {{ cell.value|default_if_none:"—"|truncatechars:60 }}
@@ -52,7 +52,7 @@
               </td>
             {% endfor %}
             <td class="whitespace-nowrap px-4 py-3 text-right">
-              {% if can_change %}<a href="{{ row.url }}" class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-brand-800 ring-1 ring-brand-100 hover:bg-brand-50">{% include "components/icon.html" with name="pencil" class="size-3.5" %}{% translate "Edit" %}</a>{% endif %}
+              {% if row.url %}<a href="{{ row.url }}" class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-brand-800 ring-1 ring-brand-100 hover:bg-brand-50">{% include "components/icon.html" with name="pencil" class="size-3.5" %}{% translate "Edit" %}</a>{% endif %}
               {% if row.object.get_absolute_url %}<a href="{{ row.object.get_absolute_url }}" class="ml-1 inline-flex items-center rounded-lg p-1.5 text-stone-500 hover:bg-stone-100" title="{% translate 'View on the site' %}">{% include "components/icon.html" with name="external" class="size-3.5" %}<span class="sr-only">{% translate "View on the site" %}</span></a>{% endif %}
             </td>
           </tr>

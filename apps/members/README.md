@@ -21,7 +21,16 @@ from apps.members.permissions import Module, can
 can(user, "V", Module.PUBLICATIONS, axis=publication.axis)  # valider dans cet axe ?
 ```
 
-Un alumni garde la lecture mais perd l'écriture (spec §3.3). Le rôle de collaborateur externe sera limité à un projet quand le module Projets existera (phase 3).
+Un alumni garde la lecture mais perd l'écriture (spec §3.3).
+
+Dans l'espace, `may(user, action, model, obj)` décide de chaque action sur chaque contenu :
+
+- éditeur et administrateur : les lettres de `MANAGE_RULES`, sur tous les contenus ;
+- équipe (doctorant, chercheur, responsable d'axe), sur les contenus de `TEAM_CONTENTS` : lecture de tout ; ajout si C ; modification de ses contenus si M (`owns` : créé par lui, ou auteur, porteur, formateur, intervenant) ; le responsable d'axe modifie et valide dans son axe (`axes_of`) ;
+- les éléments d'une formation (modules, séquences, tests, questions) suivent les droits de la formation ;
+- `may_publish(user, obj)` : rendre public demande P (éditeur, administrateur, ou chercheur pour ses contenus) ou V dans l'axe du contenu. Sans ce droit, on enregistre en brouillon ou on soumet à relecture : le contenu arrive dans la file de validation de ceux qui peuvent le publier.
+
+Le rôle d'observateur (lecture seule et indicateurs, 12 mois au plus) n'a pas de page « Gérer ». Le rôle de collaborateur externe sera limité à un projet quand le module Projets existera (phase 3).
 
 ## Annuaire public : `views.py`
 

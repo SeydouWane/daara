@@ -16,11 +16,23 @@ from django.views.generic import ListView, TemplateView, UpdateView
 
 from apps.core.models import Page
 from apps.members.models import Axis, Institution, Member
-from apps.members.permissions import active_assignments, may
+from apps.members.permissions import active_assignments, may, may_publish, publishes_somewhere
+from apps.news.models import NewsItem
 from apps.projects.models import Project
+from apps.research.models import AIModel, Dataset, Publication
+from apps.training.models import Course, Webinar
 
 from . import manage, navigation
 from .forms import ProfileForm
+
+
+def private_statuses(model):
+    """Statuts qui gardent un contenu hors du site public (brouillon, à relire), ou None si le
+    contenu n'a pas ce circuit de publication (un profil : actif ou alumni)."""
+    status = getattr(model, "Status", None)
+    if status is None or "draft" not in status.values:
+        return None
+    return [value for value in ("draft", "pending") if value in status.values]
 
 
 class DashboardMixin(LoginRequiredMixin):
@@ -85,10 +97,23 @@ class ProfileView(DashboardMixin, UpdateView):
 
 
 class ValidationQueueView(DashboardMixin, TemplateView):
-    """File de validation (module M9). Elle se remplit avec les productions, en phase 2."""
+    """File de validation (module M9) : les contenus soumis à relecture que l'utilisateur peut
+    publier. Un responsable d'axe n'y voit que ceux de son axe."""
 
     template_name = "dashboard/validation.html"
     url_name = "dashboard:validation"
+    MODELS = (Publication, Dataset, AIModel, Course, Webinar, NewsItem)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        user, items = self.request.user, []
+        for model in self.MODELS:
+            pending = model.objects.filter(status="pending").select_related("axis", "created_by")
+            for obj in pending:
+                if may_publish(user, obj):
+                    items.append({"object": obj, "url": manage.for_model(model).edit_url(obj)})
+        context["items"] = sorted(items, key=lambda item: item["object"].updated_at)
+        return context
 
 
 def _missing_languages(obj, field):
@@ -117,10 +142,10 @@ class TranslationsView(DashboardMixin, TemplateView):
         items = []
         for kind, queryset, field in sources:
             managed = manage.for_model(queryset.model)
-            editable = may(user, "change", queryset.model)
             for obj in queryset:
                 missing = _missing_languages(obj, field)
                 if missing:
+                    editable = may(user, "change", queryset.model, obj)
                     items.append(
                         {
                             "kind": kind,
@@ -188,8 +213,6 @@ class ManageMixin(DashboardMixin):
         model, singleton, user = self.managed.model, self.managed.singleton, self.request.user
         context["managed"] = self.managed
         context["can_add"] = not singleton and may(user, "add", model)
-        context["can_change"] = may(user, "change", model)
-        context["can_delete"] = not singleton and may(user, "delete", model)
         return context
 
 
@@ -210,8 +233,14 @@ class ManageListView(ManageMixin, ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["headers"] = self.managed.headers()
+        # Un contenu qu'on ne peut pas modifier (celui d'un autre membre) se lit sans lien.
+        user, model = self.request.user, self.managed.model
         context["rows"] = [
-            {"object": obj, "url": self.managed.edit_url(obj), "cells": self.managed.cells(obj)}
+            {
+                "object": obj,
+                "url": self.managed.edit_url(obj) if may(user, "change", model, obj) else None,
+                "cells": self.managed.cells(obj),
+            }
             for obj in context["object_list"]
         ]
         context["query"] = query = self.request.GET.get("q", "")
@@ -226,7 +255,11 @@ class ManageEditView(ManageMixin, UpdateView):
     template_name = "dashboard/manage/form.html"
 
     def has_access(self, user):
-        return may(user, "change" if "pk" in self.kwargs else "add", self.managed.model)
+        # Les droits portent sur le contenu lui-même : le sien, celui de son axe, une formation
+        # que l'on anime… Un ajout est jugé sur le nouveau contenu, rattaché à son parent.
+        self.object = self.get_object()
+        action = "add" if self.object is None else "change"
+        return may(user, action, self.managed.model, self.get_instance())
 
     def get_form_class(self):
         return self.managed.form
@@ -269,6 +302,44 @@ class ManageEditView(ManageMixin, UpdateView):
         kwargs["instance"] = self.get_instance()
         return kwargs
 
+    def get_form(self, form_class=None):
+        """Sans droit de publier, seuls les statuts non publics sont proposés (brouillon, à
+        relire), plus le statut actuel du contenu."""
+        form = super().get_form(form_class)
+        private = private_statuses(self.managed.model)
+        field = form.fields.get("status")
+        if field and private and not publishes_somewhere(self.request.user, self.managed.model):
+            kept = {*private, self.get_instance().status}
+            field.choices = [choice for choice in field.choices if choice[0] in kept]
+        return form
+
+    def check_scope(self, form):
+        """Le contenu modifié doit rester dans ce que l'utilisateur peut gérer : un responsable
+        d'axe ne le fait pas sortir de son axe."""
+        user, model = self.request.user, self.managed.model
+        if self.object is None or may(user, "change", model, form.instance):
+            return True
+        form.add_error(None, _("After this change you could no longer manage this content."))
+        return False
+
+    def check_publication(self, form):
+        """Rendre un contenu public demande le droit de le publier (P), ou de le valider (V)
+        dans son axe : l'axe choisi dans le formulaire compte."""
+        private = private_statuses(self.managed.model)
+        status = form.cleaned_data.get("status")
+        if not private or status in private or "status" not in form.changed_data:
+            return True
+        if may_publish(self.request.user, form.instance):
+            return True
+        form.add_error(
+            "status",
+            _(
+                "You cannot publish this content yourself: save it as a draft or submit it "
+                "for review."
+            ),
+        )
+        return False
+
     def get_formset(self):
         if self.managed.formset is None:
             return None
@@ -284,12 +355,19 @@ class ManageEditView(ManageMixin, UpdateView):
         kwargs["return_url"] = (
             self.managed.return_url(instance) if not self.managed.singleton else None
         )
-        return super().get_context_data(**kwargs)
+        context = super().get_context_data(**kwargs)
+        context["can_delete"] = (
+            self.object is not None
+            and not self.managed.singleton
+            and may(self.request.user, "delete", self.managed.model, self.object)
+        )
+        return context
 
     def post(self, request, *args, **kwargs):
         self.object = self.get_object()
         form, formset = self.get_form(), self.get_formset()
-        if form.is_valid() and (formset is None or formset.is_valid()):
+        valid = form.is_valid() and (formset is None or formset.is_valid())
+        if valid and self.check_scope(form) and self.check_publication(form):
             return self.save(form, formset)
         return self.render_to_response(self.get_context_data(form=form, formset=formset))
 
@@ -320,7 +398,9 @@ class ManageDeleteView(ManageMixin, TemplateView):
     action = "delete"
 
     def has_access(self, user):
-        return not self.managed.singleton and super().has_access(user)
+        if self.managed.singleton:
+            return False
+        return may(user, "delete", self.managed.model, self.get_object())
 
     def get_object(self):
         return get_object_or_404(self.managed.model, pk=self.kwargs["pk"])

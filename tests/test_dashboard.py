@@ -37,7 +37,22 @@ def test_sidebar_merges_every_role(client, make_user, axis):
     )
     client.force_login(user)
     labels = sidebar_labels(client.get("/en/dashboard/"))
-    assert labels == {"Overview", "My profile", "My courses", "Validation queue", "Indicators"}
+    assert labels == {
+        "Overview",
+        "My profile",
+        "My courses",
+        "Validation queue",
+        "Indicators",
+        # Contenus de l'équipe, en lecture pour tous ses membres.
+        "Training courses",
+        "Webinars",
+        "News and calls",
+        "Publications",
+        "Datasets",
+        "Models and code",
+        "Projects",
+        "Members",
+    }
 
 
 def test_editor_sidebar_adds_the_public_site(client, make_user):

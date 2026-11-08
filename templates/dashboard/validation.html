@@ -1,12 +1,40 @@
 {% extends "dashboard/base.html" %}
-{% load i18n %}
+{% load i18n daara %}
 
 {% block title %}{% translate "Validation queue" %} — DAARA{% endblock %}
 
 {% block dashboard_content %}
 <h1 class="font-display text-3xl font-bold text-brand-900">{% translate "Validation queue" %}</h1>
-<p class="mt-2 max-w-2xl text-stone-600">{% translate "Contents submitted by PhD students and external collaborators wait here until a researcher or an axis lead validates them." %}</p>
-<div class="mt-8 rounded-xl border border-dashed border-stone-300 p-8 text-center text-stone-600">
-  {% translate "Nothing to review for now." %}
-</div>
+<p class="mt-2 max-w-2xl text-stone-600">{% translate "Contents submitted for review that you can publish: those of your axis for an axis lead. Open one, check it, then set its status to “Published” or send it back as a draft." %}</p>
+
+{% if items %}
+  <div class="mt-8 overflow-x-auto rounded-2xl border border-stone-200">
+    <table class="w-full text-left text-sm">
+      <thead class="bg-stone-50 text-stone-600">
+        <tr>
+          <th scope="col" class="px-4 py-3 font-medium">{% translate "Title" %}</th>
+          <th scope="col" class="px-4 py-3 font-medium">{% translate "Type" %}</th>
+          <th scope="col" class="px-4 py-3 font-medium">{% translate "Research axis" %}</th>
+          <th scope="col" class="px-4 py-3 font-medium">{% translate "Submitted by" %}</th>
+          <th scope="col" class="px-4 py-3 font-medium">{% translate "Updated" %}</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-stone-100">
+        {% for item in items %}
+          <tr class="hover:bg-brand-50/40">
+            <td class="px-4 py-3"><a href="{{ item.url }}" class="font-medium text-brand-800 hover:underline">{{ item.object|truncatechars:90 }}</a></td>
+            <td class="px-4 py-3">{{ item.object|verbose_name }}</td>
+            <td class="px-4 py-3">{{ item.object.axis|default:"—" }}</td>
+            <td class="px-4 py-3">{% if item.object.created_by %}{{ item.object.created_by.get_full_name|default:item.object.created_by.username }}{% else %}—{% endif %}</td>
+            <td class="whitespace-nowrap px-4 py-3">{{ item.object.updated_at|date:"j M Y" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="mt-8 rounded-2xl border border-dashed border-stone-300 p-8 text-center text-stone-600">
+    {% translate "Nothing to review for now." %}
+  </div>
+{% endif %}
 {% endblock %}

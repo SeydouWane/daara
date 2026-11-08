@@ -17,7 +17,7 @@
         </ol>
       </nav>
       <div class="mt-5 flex flex-wrap items-center gap-2 text-xs">
-        {% if webinar.status == "cancelled" %}<span class="rounded-full bg-red-600 px-2.5 py-1 font-semibold">{% translate "Cancelled" %}</span>{% elif webinar.status == "draft" %}<span class="rounded-full bg-ochre-500 px-2.5 py-1 font-semibold text-stone-950">{{ webinar.get_status_display }}</span>{% endif %}
+        {% if webinar.status == "cancelled" %}<span class="rounded-full bg-red-600 px-2.5 py-1 font-semibold">{% translate "Cancelled" %}</span>{% elif webinar.status == "draft" or webinar.status == "pending" %}<span class="rounded-full bg-ochre-500 px-2.5 py-1 font-semibold text-stone-950">{{ webinar.get_status_display }}</span>{% endif %}
         <span class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 font-medium ring-1 ring-white/25">{% include "components/icon.html" with name="calendar" class="size-3.5" %}{{ webinar.starts_at|date:"l j F Y" }} · {{ webinar.starts_at|time:"H:i" }} GMT</span>
         <span class="rounded-full bg-white/15 px-2.5 py-1 font-medium ring-1 ring-white/25">{% blocktranslate with minutes=webinar.duration_minutes %}{{ minutes }} min{% endblocktranslate %}</span>
         {% if webinar.language %}<span class="rounded-full bg-white/15 px-2.5 py-1 font-semibold uppercase ring-1 ring-white/25">{{ webinar.language }}</span>{% endif %}

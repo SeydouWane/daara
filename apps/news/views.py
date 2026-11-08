@@ -1,4 +1,6 @@
 from django.db.models import Q
+from django.http import Http404
+from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.views.generic import DetailView, ListView
 
@@ -71,10 +73,13 @@ class NewsDetailView(DetailView):
     template_name = "news/news_detail.html"
     context_object_name = "item"
 
-    def get_queryset(self):
-        if may(self.request.user, "change", NewsItem):
-            return NewsItem.objects.select_related("axis")
-        return visible_news()
+    def get_object(self, queryset=None):
+        """Publié, ou pas encore pour qui peut le modifier (relecture avant publication)."""
+        item = get_object_or_404(NewsItem.objects.select_related("axis"), slug=self.kwargs["slug"])
+        if not visible_news().filter(pk=item.pk).exists():
+            if not may(self.request.user, "change", NewsItem, item):
+                raise Http404
+        return item
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

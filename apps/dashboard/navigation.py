@@ -12,7 +12,7 @@ from django.contrib.admin.models import LogEntry
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
-from apps.members.permissions import Module, can, can_any, may
+from apps.members.permissions import Module, back_office_letters, can, can_any, may
 
 from . import manage
 
@@ -36,7 +36,10 @@ def _has_profile(user):
 
 
 def _reviewer(user):
-    return can_any(user, "V", *REVIEWED_MODULES)
+    """Publie les contenus d'autrui : responsable d'axe (V), éditeur ou administrateur (P)."""
+    return can_any(user, "V", *REVIEWED_MODULES) or any(
+        "P" in back_office_letters(user, module) for module in REVIEWED_MODULES
+    )
 
 
 def _editor(user):
