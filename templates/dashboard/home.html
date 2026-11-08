@@ -1,37 +1,124 @@
 {% extends "dashboard/base.html" %}
-{% load i18n %}
+{% load i18n static %}
 
 {% block title %}{% translate "My space" %} — DAARA{% endblock %}
+{% block scripts %}<script src="{% static 'js/charts.js' %}" defer></script>{% endblock %}
 
 {% block dashboard_content %}
-<h1 class="font-display text-3xl font-bold text-brand-900">{% blocktranslate with name=user.first_name|default:user.username %}Welcome, {{ name }}{% endblocktranslate %}</h1>
+{% now "j F Y" as today %}
+<p class="eyebrow text-brand-700">{{ today }}</p>
+<h1 class="mt-2 font-display text-3xl font-bold text-brand-900">{% blocktranslate with name=user.first_name|default:user.username %}Welcome, {{ name }}{% endblocktranslate %}</h1>
 <p class="mt-2 max-w-2xl text-stone-600">{% translate "Your menu combines the rights of all your active roles." %}</p>
 
-<h2 class="mt-10 text-xl font-semibold">{% translate "Your roles" %}</h2>
-{% if assignments %}
-  <div class="mt-4 overflow-x-auto">
-    <table class="w-full text-left text-sm">
-      <thead class="border-b border-stone-200 text-stone-600">
-        <tr>
-          <th scope="col" class="py-2 pr-4 font-medium">{% translate "Role" %}</th>
-          <th scope="col" class="py-2 pr-4 font-medium">{% translate "Scope" %}</th>
-          <th scope="col" class="py-2 pr-4 font-medium">{% translate "Since" %}</th>
-          <th scope="col" class="py-2 font-medium">{% translate "Until" %}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for assignment in assignments %}
-          <tr class="border-b border-stone-100">
-            <td class="py-2 pr-4">{{ assignment.get_role_display }}</td>
-            <td class="py-2 pr-4">{{ assignment.axis|default:"—" }}</td>
-            <td class="py-2 pr-4">{{ assignment.starts_on|date:"j F Y" }}</td>
-            <td class="py-2">{% if assignment.expires_on %}{{ assignment.expires_on|date:"j F Y" }}{% else %}—{% endif %}</td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-{% else %}
-  <p class="mt-4 text-stone-600">{% translate "You have no active role yet. An administrator or an axis lead will assign one." %}</p>
+{% if todo %}
+  <section aria-labelledby="a-faire" class="mt-10">
+    <h2 id="a-faire" class="font-display text-xl font-bold text-brand-900">{% translate "To do" %}</h2>
+    <ul class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      {% for item in todo %}
+        <li>
+          <a href="{{ item.url }}" class="flex h-full items-center gap-4 rounded-2xl border p-5 transition hover:shadow-md {% if item.count %}border-ochre-200 bg-ochre-50/60 hover:border-ochre-500{% else %}border-stone-200 hover:border-brand-600{% endif %}">
+            <span class="flex size-11 flex-none items-center justify-center rounded-xl {% if item.count %}bg-white text-ochre-700 ring-1 ring-ochre-200{% else %}bg-brand-50 text-brand-700{% endif %}">{% include "components/icon.html" with name=item.icon class="size-5" %}</span>
+            <span>
+              <span class="block text-2xl font-semibold leading-none text-stone-900">{{ item.count }}</span>
+              <span class="mt-1 block text-sm text-stone-600">{{ item.label }}</span>
+            </span>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
 {% endif %}
+
+<section aria-labelledby="mon-activite" class="mt-10">
+  <h2 id="mon-activite" class="font-display text-xl font-bold text-brand-900">{% translate "My activity" %}</h2>
+  <ul class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    {% if mine.publications %}
+      <li>
+        {% blocktranslate count counter=mine.publications.this_year with year=mine.publications.year asvar sub %}{{ counter }} in {{ year }}{% plural %}{{ counter }} in {{ year }}{% endblocktranslate %}
+        {% translate "My publications" as label %}
+        {% url "directory:detail" user.member.slug as profile_url %}
+        {% include "dashboard/charts/_stat.html" with label=label value=mine.publications.value sub=sub sparkline=mine.publications.sparkline icon="document" url=profile_url %}
+      </li>
+    {% endif %}
+    <li>
+      {% blocktranslate count counter=mine.drafts asvar sub %}{{ counter }} draft{% plural %}{{ counter }} drafts{% endblocktranslate %}
+      {% translate "Submitted for review" as label %}
+      {% include "dashboard/charts/_stat.html" with label=label value=mine.submissions sub=sub icon="pencil" %}
+    </li>
+    <li>
+      {% blocktranslate with completed=mine.courses.completed certificates=mine.courses.certificates asvar sub %}{{ completed }} completed · {{ certificates }} certificates{% endblocktranslate %}
+      {% translate "My courses" as label %}
+      {% url "dashboard:my_courses" as courses_url %}
+      {% include "dashboard/charts/_stat.html" with label=label value=mine.courses.enrolled sub=sub icon="cap" url=courses_url %}
+    </li>
+  </ul>
+  {% if mine.courses.in_progress %}
+    <div class="mt-4 grid gap-4 rounded-2xl border border-stone-200 p-5 sm:grid-cols-2 xl:grid-cols-3">
+      {% for row in mine.courses.in_progress %}
+        <a href="{{ row.enrollment.course.get_absolute_url }}" class="block rounded-xl p-1 hover:bg-stone-50">
+          {% translate "Continue" as detail %}
+          {% include "dashboard/charts/_meter.html" with label=row.enrollment.course.title share=row.progress detail=detail %}
+        </a>
+      {% endfor %}
+    </div>
+  {% endif %}
+</section>
+
+{% if team %}
+  <section aria-labelledby="equipe" class="mt-12">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <h2 id="equipe" class="font-display text-xl font-bold text-brand-900">{% translate "The team in figures" %}</h2>
+      <a href="{% url 'dashboard:indicators' %}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:underline">{% translate "All indicators" %}{% include "components/icon.html" with name="arrow" class="size-4" %}</a>
+    </div>
+    <div class="mt-4">{% include "dashboard/charts/_team_tiles.html" %}</div>
+    <div class="mt-6 grid gap-6 xl:grid-cols-2">
+      <figure class="min-w-0 rounded-2xl border border-stone-200 p-5">
+        <figcaption>
+          <p class="font-semibold text-stone-900">{% translate "Publications per year" %}</p>
+          <p class="text-sm text-stone-500">{% translate "Published works of the members, last ten years." %}</p>
+        </figcaption>
+        {% translate "Year" as label_header %}{% translate "Publications" as value_header %}
+        {% include "dashboard/charts/_columns.html" with chart=team.publications_per_year %}
+      </figure>
+      <figure class="min-w-0 rounded-2xl border border-stone-200 p-5">
+        <figcaption>
+          <p class="font-semibold text-stone-900">{% translate "Training activity" %}</p>
+          <p class="text-sm text-stone-500">{% translate "Enrolments and certificates per month, last twelve months." %}</p>
+        </figcaption>
+        {% translate "Month" as label_header %}{% translate "No enrolment over the last twelve months." as empty_text %}
+        {% include "dashboard/charts/_lines.html" with chart=team.training_activity chart_id="training-home" %}
+      </figure>
+    </div>
+  </section>
+{% endif %}
+
+<section aria-labelledby="roles" class="mt-12">
+  <h2 id="roles" class="font-display text-xl font-bold text-brand-900">{% translate "Your roles" %}</h2>
+  {% if assignments %}
+    <div class="mt-4 overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="border-b border-stone-200 text-stone-600">
+          <tr>
+            <th scope="col" class="py-2 pr-4 font-medium">{% translate "Role" %}</th>
+            <th scope="col" class="py-2 pr-4 font-medium">{% translate "Scope" %}</th>
+            <th scope="col" class="py-2 pr-4 font-medium">{% translate "Since" %}</th>
+            <th scope="col" class="py-2 font-medium">{% translate "Until" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for assignment in assignments %}
+            <tr class="border-b border-stone-100">
+              <td class="py-2 pr-4">{{ assignment.get_role_display }}</td>
+              <td class="py-2 pr-4">{{ assignment.axis|default:"—" }}</td>
+              <td class="py-2 pr-4">{{ assignment.starts_on|date:"j F Y" }}</td>
+              <td class="py-2">{% if assignment.expires_on %}{{ assignment.expires_on|date:"j F Y" }}{% else %}—{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="mt-4 text-stone-600">{% translate "You have no active role yet. An administrator or an axis lead will assign one." %}</p>
+  {% endif %}
+</section>
 {% endblock %}

@@ -8,7 +8,7 @@
 {% translate "Result" as eyebrow %}
 {% include "training/_learning_header.html" with title=quiz.title %}
 
-<div class="mx-auto grid max-w-6xl gap-10 px-4 py-10 lg:grid-cols-[1fr_18rem]">
+<div class="mx-auto grid max-w-6xl gap-10 px-4 py-10 lg:grid-cols-[1fr_22rem]">
   <div class="min-w-0">
     <div class="flex flex-wrap items-center gap-6 rounded-2xl p-6 {% if attempt.passed %}bg-brand-50 ring-1 ring-brand-100{% else %}bg-stone-50 ring-1 ring-stone-200{% endif %}">
       <p class="font-display text-5xl font-bold {% if attempt.passed %}text-brand-800{% else %}text-stone-800{% endif %}">{{ attempt.score }} %</p>

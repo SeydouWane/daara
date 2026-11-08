@@ -17,6 +17,11 @@
   --color-ochre-500: #d97706;
   --color-ochre-700: #b45309;
   --color-ochre-800: #92400e;
+
+  /* Séries des graphiques (apps/dashboard/charts.py), validées sur fond blanc : bande de
+     clarté, saturation, séparation pour les daltonismes, contraste >= 3:1. */
+  --color-chart-1: #0d7d5f;
+  --color-chart-2: #d97706;
 }
 
 /* Polices servies par DAARA (copiées par scripts/copy-vendor.mjs). latin-ext couvre
@@ -345,4 +350,24 @@
   0%, 30% { opacity: 0; transform: translateY(115%); }
   36%, 78% { opacity: 1; transform: translateY(0); }
   84%, 100% { opacity: 0; transform: translateY(-115%); }
+}
+
+/* Infobulle des graphiques (static/js/charts.js) : la valeur d'abord, l'étiquette ensuite. */
+@layer components {
+  .chart-tip {
+    position: fixed;
+    z-index: 50;
+    pointer-events: none;
+    min-width: 7rem;
+    border-radius: 0.5rem;
+    background: white;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.8125rem;
+    color: var(--color-stone-600);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.12), 0 0 0 1px rgb(0 0 0 / 0.08);
+  }
+  .chart-tip strong {
+    color: var(--color-stone-900);
+    font-weight: 600;
+  }
 }

@@ -7,22 +7,19 @@ from django.contrib.admin.utils import construct_change_message
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.db.models import Count, ProtectedError, Q
+from django.db.models import ProtectedError
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import ListView, TemplateView, UpdateView
 
 from apps.core.models import Page
-from apps.members.models import Axis, Institution, Member
+from apps.members.models import Axis, Institution, Member, RoleAssignment
 from apps.members.permissions import active_assignments, may, may_publish, publishes_somewhere
-from apps.news.models import NewsItem
 from apps.projects.models import Project
-from apps.research.models import AIModel, Dataset, Publication
-from apps.training.models import Course, Webinar
 
-from . import manage, navigation
+from . import indicators, manage, navigation
 from .forms import ProfileForm
 
 
@@ -62,8 +59,47 @@ class DashboardMixin(LoginRequiredMixin):
 
 
 class HomeView(DashboardMixin, TemplateView):
+    """Vue d'ensemble : tâches en attente, activité personnelle et, pour qui suit les
+    indicateurs (pas le doctorant), l'équipe en chiffres et ses courbes."""
+
     template_name = "dashboard/home.html"
     url_name = "dashboard:home"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        user, todo = self.request.user, []
+        if navigation.is_allowed(user, "dashboard:validation"):
+            todo.append(
+                {
+                    "label": _("Contents to review"),
+                    "count": len(indicators.pending_reviews(user)),
+                    "url": reverse("dashboard:validation"),
+                    "icon": "check",
+                }
+            )
+        if navigation.is_allowed(user, "dashboard:translations"):
+            todo.append(
+                {
+                    "label": _("Contents to translate"),
+                    "count": len(missing_translations(user)),
+                    "url": reverse("dashboard:translations"),
+                    "icon": "globe",
+                }
+            )
+        if may(user, "view", RoleAssignment):
+            todo.append(
+                {
+                    "label": _("Roles expiring within 30 days"),
+                    "count": indicators.expiring_roles().count(),
+                    "url": reverse("dashboard:manage_list", args=["roles"]),
+                    "icon": "clock",
+                }
+            )
+        context["todo"] = todo
+        context["mine"] = indicators.personal(user)
+        if navigation.is_allowed(user, "dashboard:indicators"):
+            context["team"] = indicators.team()
+        return context
 
 
 class MyCoursesView(DashboardMixin, TemplateView):
@@ -102,17 +138,13 @@ class ValidationQueueView(DashboardMixin, TemplateView):
 
     template_name = "dashboard/validation.html"
     url_name = "dashboard:validation"
-    MODELS = (Publication, Dataset, AIModel, Course, Webinar, NewsItem)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        user, items = self.request.user, []
-        for model in self.MODELS:
-            pending = model.objects.filter(status="pending").select_related("axis", "created_by")
-            for obj in pending:
-                if may_publish(user, obj):
-                    items.append({"object": obj, "url": manage.for_model(model).edit_url(obj)})
-        context["items"] = sorted(items, key=lambda item: item["object"].updated_at)
+        context["items"] = [
+            {"object": obj, "url": manage.for_model(type(obj)).edit_url(obj)}
+            for obj in indicators.pending_reviews(self.request.user)
+        ]
         return context
 
 
@@ -124,68 +156,57 @@ def _missing_languages(obj, field):
     return [code for code, value in values.items() if not value]
 
 
-class TranslationsView(DashboardMixin, TemplateView):
+def missing_translations(user):
     """Contenus à traduire, du plus ancien au plus récent (spec §5.4)."""
+    sources = [
+        (_("Member biography"), Member.objects.select_related("user"), "bio"),
+        (_("Axis description"), Axis.objects.all(), "description"),
+        (_("Project description"), Project.objects.all(), "description"),
+        (_("Editorial page"), Page.objects.all(), "body"),
+    ]
+    items = []
+    for kind, queryset, field in sources:
+        managed = manage.for_model(queryset.model)
+        for obj in queryset:
+            missing = _missing_languages(obj, field)
+            if missing:
+                editable = may(user, "change", queryset.model, obj)
+                items.append(
+                    {
+                        "kind": kind,
+                        "label": str(obj),
+                        "missing": missing,
+                        "updated_at": obj.updated_at,
+                        "url": managed.edit_url(obj) if editable else None,
+                    }
+                )
+    return sorted(items, key=lambda item: item["updated_at"])
 
+
+class TranslationsView(DashboardMixin, TemplateView):
     template_name = "dashboard/translations.html"
     url_name = "dashboard:translations"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        sources = [
-            (_("Member biography"), Member.objects.select_related("user"), "bio"),
-            (_("Axis description"), Axis.objects.all(), "description"),
-            (_("Project description"), Project.objects.all(), "description"),
-            (_("Editorial page"), Page.objects.all(), "body"),
-        ]
-        user = self.request.user
-        items = []
-        for kind, queryset, field in sources:
-            managed = manage.for_model(queryset.model)
-            for obj in queryset:
-                missing = _missing_languages(obj, field)
-                if missing:
-                    editable = may(user, "change", queryset.model, obj)
-                    items.append(
-                        {
-                            "kind": kind,
-                            "label": str(obj),
-                            "missing": missing,
-                            "updated_at": obj.updated_at,
-                            "url": managed.edit_url(obj) if editable else None,
-                        }
-                    )
-        context["items"] = sorted(items, key=lambda item: item["updated_at"])
+        context["items"] = missing_translations(self.request.user)
         return context
 
 
 class IndicatorsView(DashboardMixin, TemplateView):
-    """Premiers indicateurs ; le tableau de bord observateur complet arrive au lot 4."""
+    """Tableau de bord de l'équipe : chiffres clés, publications, formation, équilibre entre
+    les institutions partenaires. Le tableau de bord observateur complet arrive au lot 4."""
 
     template_name = "dashboard/indicators.html"
     url_name = "dashboard:indicators"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        active = Q(affiliations__member__status=Member.Status.ACTIVE)
-        primary = Q(affiliations__is_primary=True)
-        institutions = Institution.objects.annotate(
-            member_count=Count("affiliations", filter=active & primary)
-        ).order_by("-member_count", "name")
-        total = sum(institution.member_count for institution in institutions)
+        context["team"] = indicators.team()
         context["counters"] = [
-            (_("Active members"), Member.objects.filter(status=Member.Status.ACTIVE).count()),
             (_("Alumni"), Member.objects.filter(status=Member.Status.ALUMNI).count()),
             (_("Partner institutions"), Institution.objects.filter(is_partner=True).count()),
             (_("Research axes"), Axis.objects.count()),
-        ]
-        context["distribution"] = [
-            {
-                "institution": institution,
-                "count": institution.member_count,
-                "share": round(100 * institution.member_count / total) if total else 0,
-            }
-            for institution in institutions
         ]
         return context
 

@@ -1,0 +1,35 @@
+{% load i18n %}{% comment %}
+Histogramme d'une série (charts.columns) : chart ; label_header et value_header nomment les
+colonnes du tableau de données. Colonnes de 24 px au plus, coin arrondi en haut, carrées sur
+la ligne de base ; la dernière et la plus haute portent leur valeur, l'infobulle les autres.
+{% endcomment %}
+<div class="mt-6 flex gap-3">
+  <div class="relative h-48 w-7 flex-none text-right text-xs tabular-nums text-stone-500" aria-hidden="true">
+    {% for tick in chart.ticks %}<span class="absolute right-0 translate-y-1/2 leading-none" style="bottom: {{ tick.bottom }}%">{{ tick.value }}</span>{% endfor %}
+  </div>
+  <div class="min-w-0 flex-1">
+    <div class="relative h-48">
+      {% for tick in chart.ticks %}<div class="absolute inset-x-0 border-t {% if tick.value == 0 %}border-stone-300{% else %}border-stone-200{% endif %}" style="bottom: {{ tick.bottom }}%" aria-hidden="true"></div>{% endfor %}
+      <ol class="relative flex h-full items-end gap-[2px]">
+        {% for column in chart.columns %}
+          <li class="group relative flex h-full min-w-0 flex-1 cursor-default items-end justify-center rounded-sm outline-offset-2" tabindex="0" data-tip-value="{{ column.value }}" data-tip-label="{{ column.label }}">
+            <span class="sr-only">{{ column.label }} : {{ column.value }}</span>
+            <span class="block w-full max-w-6 rounded-t bg-chart-1 transition group-hover:opacity-80" style="height: {{ column.height }}%" aria-hidden="true"></span>
+            {% if column.labelled %}<span class="absolute mb-1 text-xs font-semibold text-stone-700" style="bottom: {{ column.height }}%" aria-hidden="true">{{ column.value }}</span>{% endif %}
+          </li>
+        {% endfor %}
+      </ol>
+    </div>
+    <ol class="mt-2 flex gap-[2px] text-center text-xs tabular-nums text-stone-500" aria-hidden="true">
+      {# Au-delà de six colonnes, une étiquette sur deux, en gardant la dernière. #}
+      {% for column in chart.columns %}<li class="min-w-0 flex-1 whitespace-nowrap {% if chart.columns|length > 6 and forloop.revcounter|divisibleby:2 %}invisible{% endif %}">{{ column.label }}</li>{% endfor %}
+    </ol>
+  </div>
+</div>
+<details class="mt-4 text-sm">
+  <summary class="cursor-pointer text-stone-600 hover:text-brand-800">{% translate "Show the data" %}</summary>
+  <table class="mt-2 w-full max-w-sm text-left">
+    <thead class="text-stone-500"><tr><th scope="col" class="py-1 pr-4 font-medium">{{ label_header }}</th><th scope="col" class="py-1 text-right font-medium">{{ value_header }}</th></tr></thead>
+    <tbody class="tabular-nums">{% for column in chart.columns %}<tr class="border-t border-stone-100"><td class="py-1 pr-4">{{ column.label }}</td><td class="py-1 text-right">{{ column.value }}</td></tr>{% endfor %}</tbody>
+  </table>
+</details>

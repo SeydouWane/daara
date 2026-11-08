@@ -1,0 +1,52 @@
+{% load i18n %}{% comment %}
+Courbes sur un axe commun (charts.lines) : chart ; chart_id identifie les données de
+l'infobulle ; label_header nomme la première colonne du tableau ; empty_text s'affiche quand
+la période est vide. Traits de 2 px, aplat à 10 % pour une seule série, légende en clés de
+ligne pour plusieurs, valeur au bout de chaque courbe quand les étiquettes ne se chevauchent pas.
+{% endcomment %}
+{% if chart.empty %}
+  <p class="mt-6 flex h-48 items-center justify-center rounded-xl border border-dashed border-stone-300 px-6 text-center text-sm text-stone-500">{{ empty_text }}</p>
+{% else %}
+  {% if not chart.single %}
+    <ul class="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm text-stone-600" aria-label="{% translate 'Legend' %}">
+      {% for serie in chart.series %}<li class="inline-flex items-center gap-2"><span class="h-0.5 w-4 rounded-full {{ serie.classes.bg }}" aria-hidden="true"></span>{{ serie.name }}</li>{% endfor %}
+    </ul>
+  {% endif %}
+  <div class="mt-4 flex gap-3 pr-8">
+    <div class="relative h-48 w-7 flex-none text-right text-xs tabular-nums text-stone-500" aria-hidden="true">
+      {% for tick in chart.ticks %}<span class="absolute right-0 translate-y-1/2 leading-none" style="bottom: {{ tick.bottom }}%">{{ tick.value }}</span>{% endfor %}
+    </div>
+    <div class="min-w-0 flex-1">
+      <div class="relative h-48 rounded-sm outline-offset-4" tabindex="0" data-lines="{{ chart_id }}" aria-label="{% translate 'Chart: use the arrow keys to read each month' %}">
+        {% for tick in chart.ticks %}<div class="absolute inset-x-0 border-t {% if tick.value == 0 %}border-stone-300{% else %}border-stone-200{% endif %}" style="bottom: {{ tick.bottom }}%" aria-hidden="true"></div>{% endfor %}
+        <svg class="absolute inset-0 h-full w-full overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          {% for serie in chart.series %}
+            {% if chart.single %}<polygon points="{{ serie.area }}" class="{{ serie.classes.fill }}" fill-opacity="0.1"/>{% endif %}
+            <polyline points="{{ serie.points }}" fill="none" class="{{ serie.classes.stroke }}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+          {% endfor %}
+        </svg>
+        {% for serie in chart.series %}
+          <span class="absolute right-0 size-2.5 -translate-y-1/2 translate-x-1/2 rounded-full ring-2 ring-white {{ serie.classes.bg }}" style="top: {{ serie.end.top }}%" aria-hidden="true"></span>
+          {% if chart.end_labels %}<span class="absolute left-full ml-3 -translate-y-1/2 text-xs font-semibold tabular-nums text-stone-700" style="top: {{ serie.end.top }}%" aria-hidden="true">{{ serie.end.value }}</span>{% endif %}
+        {% endfor %}
+      </div>
+      <div class="relative mt-2 h-4 text-xs text-stone-500" aria-hidden="true">
+        {% for tick in chart.axis %}<span class="absolute -translate-x-1/2 whitespace-nowrap" style="left: {{ tick.left }}%">{{ tick.label }}</span>{% endfor %}
+      </div>
+    </div>
+  </div>
+  {{ chart.data|json_script:chart_id }}
+  <details class="mt-4 text-sm">
+    <summary class="cursor-pointer text-stone-600 hover:text-brand-800">{% translate "Show the data" %}</summary>
+    <table class="mt-2 w-full max-w-md text-left">
+      <thead class="text-stone-500">
+        <tr><th scope="col" class="py-1 pr-4 font-medium">{{ label_header }}</th>{% for serie in chart.series %}<th scope="col" class="py-1 pl-4 text-right font-medium">{{ serie.name }}</th>{% endfor %}</tr>
+      </thead>
+      <tbody class="tabular-nums">
+        {% for label, values in chart.rows %}
+          <tr class="border-t border-stone-100"><td class="py-1 pr-4">{{ label }}</td>{% for value in values %}<td class="py-1 pl-4 text-right">{{ value }}</td>{% endfor %}</tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </details>
+{% endif %}

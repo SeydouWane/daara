@@ -1,0 +1,17 @@
+{% load i18n %}{% comment %}
+Barres horizontales classées (charts.ranked), une seule teinte : items ; show_share ajoute la
+part en pour cent ; empty_text s'affiche sans données. Valeur au bout de chaque barre.
+{% endcomment %}
+{% if items %}
+  <ul class="mt-5 space-y-3">
+    {% for item in items %}
+      <li class="grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)_auto] items-center gap-3 text-sm">
+        <span class="leading-snug text-stone-700">{{ item.label }}</span>
+        <span class="h-3" aria-hidden="true"><span class="block h-full rounded-r bg-chart-1" style="width: {{ item.width }}%"></span></span>
+        <span class="tabular-nums text-stone-600"><span class="font-semibold text-stone-800">{{ item.value }}</span>{% if show_share %} · {{ item.share }} %{% endif %}</span>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="mt-5 text-sm text-stone-500">{{ empty_text }}</p>
+{% endif %}

@@ -1,0 +1,18 @@
+{% load i18n %}{% comment %}
+Tuile de chiffre clé : label, value, sub (précision facultative), sparkline (petite courbe
+facultative, en gris, dernier point accentué), url (la tuile devient un lien), icon.
+{% endcomment %}
+<div class="relative flex h-full flex-col rounded-2xl border border-stone-200 bg-white p-5 {% if url %}transition hover:border-brand-600 hover:shadow-md{% endif %}">
+  <p class="flex items-center gap-2 text-sm text-stone-600">{% if icon %}<span class="text-brand-700">{% include "components/icon.html" with name=icon class="size-4" %}</span>{% endif %}{{ label }}</p>
+  <div class="mt-3 flex items-end justify-between gap-3">
+    <p class="text-3xl font-semibold leading-none text-stone-900">{{ value }}</p>
+    {% if sparkline %}
+      <svg width="{{ sparkline.width }}" height="{{ sparkline.height }}" viewBox="0 0 {{ sparkline.width }} {{ sparkline.height }}" class="flex-none overflow-visible" aria-hidden="true" focusable="false">
+        <polyline points="{{ sparkline.points }}" fill="none" class="stroke-stone-400" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="{{ sparkline.last.x }}" cy="{{ sparkline.last.y }}" r="4" class="fill-chart-1 stroke-white" stroke-width="2"/>
+      </svg>
+    {% endif %}
+  </div>
+  {% if sub %}<p class="mt-2 text-sm text-stone-500">{{ sub }}</p>{% endif %}
+  {% if url %}<a href="{{ url }}" class="absolute inset-0 rounded-2xl"><span class="sr-only">{{ label }} : {{ value }}</span></a>{% endif %}
+</div>

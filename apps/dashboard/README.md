@@ -16,3 +16,10 @@ Le back-office des éditeurs et des administrateurs, dans le design de l'espace 
 - Chaque ajout, modification et suppression est inscrit au journal des actions (`LogEntry`), consultable par l'administrateur.
 - Éléments d'un contenu (`Managed.parent`) : les modules, séquences, tests et questions d'une formation n'ont pas de liste propre. Ils se créent depuis la page de leur parent (`/manage/sequences/new/?module=12`), qui est aussi la page de retour après enregistrement ou suppression ; le fil d'Ariane remonte jusqu'à la formation et le sidebar éclaire « Formations ». `Managed.panel` affiche sous le formulaire le programme d'une formation ou les questions d'un test ; `formset_template` met en forme les réponses d'une question (au moins deux, une seule juste pour une question à réponse unique).
 - Un contenu en lecture seule pour l'éditeur (inscriptions, certificats) s'affiche sans lien de modification.
+
+## Vue d'ensemble et indicateurs
+
+- `indicators.py` calcule les chiffres à la demande : `team()` (chiffres clés, publications par année et par type, accès ouvert, membres par institution, inscriptions et certificats par mois), `personal()` (ses publications, ses soumissions, ses formations), `pending_reviews()` (la file de validation), `expiring_roles()`. Les comptes regroupés vident le tri par défaut des modèles (`order_by()`), sinon il entrerait dans le GROUP BY.
+- `charts.py` calcule la géométrie (axes ronds, hauteurs, courbes, petites courbes) ; les gabarits de `templates/dashboard/charts/` dessinent en HTML et SVG, sans bibliothèque. Toutes les coordonnées sont des chaînes à point décimal : la localisation française écrirait une virgule et casserait le SVG.
+- `static/js/charts.js` ajoute les infobulles (colonnes, réticule des courbes, flèches du clavier) ; sans script, chaque graphique garde ses étiquettes et son tableau « Voir les données ».
+- La vue d'ensemble montre à chacun ses tâches (à valider, à traduire, rôles qui expirent) et son activité ; « L'équipe en chiffres » n'apparaît qu'aux rôles qui ont accès aux indicateurs (pas au doctorant).

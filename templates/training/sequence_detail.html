@@ -8,7 +8,7 @@
 {% blocktranslate with number=position total=total module=sequence.module.title asvar eyebrow %}Sequence {{ number }} of {{ total }} · {{ module }}{% endblocktranslate %}
 {% include "training/_learning_header.html" with title=sequence.title %}
 
-<div class="mx-auto grid max-w-6xl gap-10 px-4 py-10 lg:grid-cols-[1fr_18rem]">
+<div class="mx-auto grid max-w-6xl gap-10 px-4 py-10 lg:grid-cols-[1fr_22rem]">
   <article class="min-w-0">
     {% if sequence.duration_minutes %}<p class="inline-flex items-center gap-1.5 text-sm text-stone-500">{% include "components/icon.html" with name="clock" class="size-4" %}{% blocktranslate with minutes=sequence.duration_minutes %}{{ minutes }} min{% endblocktranslate %}</p>{% endif %}
 

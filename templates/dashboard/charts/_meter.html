@@ -1,0 +1,14 @@
+{% comment %}
+Jauge d'un rapport à 100 % : label, share (pour cent), detail (texte sous la jauge). La piste
+est une teinte plus claire de la même couleur que le remplissage.
+{% endcomment %}
+<div>
+  <div class="flex items-baseline justify-between gap-3">
+    <p class="text-sm text-stone-600">{{ label }}</p>
+    <p class="text-2xl font-semibold text-stone-900">{{ share }} %</p>
+  </div>
+  <div class="mt-2 h-2 overflow-hidden rounded-full bg-brand-100" role="meter" aria-valuenow="{{ share }}" aria-valuemin="0" aria-valuemax="100" aria-label="{{ label }}">
+    <div class="h-full rounded-full bg-chart-1" style="width: {{ share }}%"></div>
+  </div>
+  {% if detail %}<p class="mt-2 text-sm text-stone-500">{{ detail }}</p>{% endif %}
+</div>

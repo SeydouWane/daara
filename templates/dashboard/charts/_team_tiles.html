@@ -1,0 +1,35 @@
+{% load i18n %}{% comment %}Chiffres clés de l'équipe (indicators.team) : vue d'ensemble et indicateurs.{% endcomment %}
+{% with tiles=team.tiles %}
+<ul class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+  <li>
+    {% blocktranslate count counter=tiles.publications.this_year with year=tiles.publications.year asvar sub %}{{ counter }} in {{ year }}{% plural %}{{ counter }} in {{ year }}{% endblocktranslate %}
+    {% translate "Publications" as label %}
+    {% include "dashboard/charts/_stat.html" with label=label value=tiles.publications.value sub=sub sparkline=tiles.publications.sparkline icon="document" %}
+  </li>
+  <li>
+    {% blocktranslate count counter=tiles.members.institutions asvar sub %}from {{ counter }} institution{% plural %}from {{ counter }} institutions{% endblocktranslate %}
+    {% translate "Active members" as label %}
+    {% include "dashboard/charts/_stat.html" with label=label value=tiles.members.value sub=sub icon="users" %}
+  </li>
+  <li>
+    {% blocktranslate with datasets=tiles.outputs.datasets models=tiles.outputs.models asvar sub %}{{ datasets }} datasets · {{ models }} models{% endblocktranslate %}
+    {% translate "Datasets and models" as label %}
+    {% include "dashboard/charts/_stat.html" with label=label value=tiles.outputs.datasets|add:tiles.outputs.models sub=sub icon="database" %}
+  </li>
+  <li>
+    {% blocktranslate count counter=tiles.projects.completed asvar sub %}{{ counter }} completed{% plural %}{{ counter }} completed{% endblocktranslate %}
+    {% translate "Ongoing projects" as label %}
+    {% include "dashboard/charts/_stat.html" with label=label value=tiles.projects.ongoing sub=sub icon="rocket" %}
+  </li>
+  <li>
+    {% blocktranslate with enrollments=tiles.training.enrollments certificates=tiles.training.certificates asvar sub %}{{ enrollments }} enrolments · {{ certificates }} certificates{% endblocktranslate %}
+    {% translate "Published courses" as label %}
+    {% include "dashboard/charts/_stat.html" with label=label value=tiles.training.courses sub=sub sparkline=tiles.training.sparkline icon="cap" %}
+  </li>
+  <li>
+    {% blocktranslate with calls=tiles.events.open_calls registrations=tiles.events.registrations asvar sub %}{{ calls }} open calls · {{ registrations }} registrations{% endblocktranslate %}
+    {% translate "Upcoming webinars" as label %}
+    {% include "dashboard/charts/_stat.html" with label=label value=tiles.events.upcoming sub=sub icon="calendar" %}
+  </li>
+</ul>
+{% endwith %}

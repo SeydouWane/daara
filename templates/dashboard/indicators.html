@@ -1,42 +1,72 @@
 {% extends "dashboard/base.html" %}
-{% load i18n %}
+{% load i18n static %}
 
 {% block title %}{% translate "Indicators" %} — DAARA{% endblock %}
+{% block scripts %}<script src="{% static 'js/charts.js' %}" defer></script>{% endblock %}
 
 {% block dashboard_content %}
-<h1 class="font-display text-3xl font-bold text-brand-900">{% translate "Indicators" %}</h1>
+<p class="eyebrow text-brand-700">{% translate "Follow-up" %}</p>
+<h1 class="mt-2 font-display text-3xl font-bold text-brand-900">{% translate "Indicators" %}</h1>
+<p class="mt-2 max-w-2xl text-stone-600">{% translate "The activity of the team, computed live from the catalogue, the training courses and the webinars." %}</p>
 
-<dl class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-  {% for label, value in counters %}
-    <div class="rounded-lg border border-stone-200 p-5">
-      <dt class="text-sm text-stone-600">{{ label }}</dt>
-      <dd class="mt-1 font-display text-3xl font-bold text-brand-700">{{ value }}</dd>
+<div class="mt-8">{% include "dashboard/charts/_team_tiles.html" %}</div>
+
+<figure class="mt-6 min-w-0 rounded-2xl border border-stone-200 p-5">
+  <figcaption>
+    <p class="font-semibold text-stone-900">{% translate "Publications per year" %}</p>
+    <p class="text-sm text-stone-500">{% translate "Published works of the members, last ten years." %}</p>
+  </figcaption>
+  {% translate "Year" as label_header %}{% translate "Publications" as value_header %}
+  {% include "dashboard/charts/_columns.html" with chart=team.publications_per_year %}
+</figure>
+
+<div class="mt-6 grid gap-6 xl:grid-cols-2">
+  <figure class="min-w-0 rounded-2xl border border-stone-200 p-5">
+    <figcaption>
+      <p class="font-semibold text-stone-900">{% translate "Publications by type" %}</p>
+      <p class="text-sm text-stone-500">{% translate "All years." %}</p>
+    </figcaption>
+    {% translate "No publication yet." as empty_text %}
+    {% include "dashboard/charts/_ranked.html" with items=team.publication_kinds %}
+  </figure>
+  <figure class="min-w-0 rounded-2xl border border-stone-200 p-5">
+    <figcaption>
+      <p class="font-semibold text-stone-900">{% translate "Open science" %}</p>
+      <p class="text-sm text-stone-500">{% translate "Share of the publications freely readable online." %}</p>
+    </figcaption>
+    <div class="mt-5">
+      {% translate "Open access" as label %}
+      {% blocktranslate with count=team.open_access.count total=team.open_access.total asvar detail %}{{ count }} publications out of {{ total }}{% endblocktranslate %}
+      {% include "dashboard/charts/_meter.html" with label=label share=team.open_access.share detail=detail %}
     </div>
-  {% endfor %}
-</dl>
+  </figure>
+</div>
 
-<h2 class="mt-10 text-xl font-semibold">{% translate "Active members by institution" %}</h2>
-<p class="mt-1 text-sm text-stone-600">{% translate "Primary affiliation only. A balance indicator between partner institutions." %}</p>
-<div class="mt-4 overflow-x-auto">
-  <table class="w-full text-left text-sm">
-    <thead class="border-b border-stone-200 text-stone-600">
-      <tr>
-        <th scope="col" class="py-2 pr-4 font-medium">{% translate "Institution" %}</th>
-        <th scope="col" class="py-2 pr-4 font-medium">{% translate "Members" %}</th>
-        <th scope="col" class="py-2 font-medium">{% translate "Share" %}</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for row in distribution %}
-        <tr class="border-b border-stone-100">
-          <td class="py-2 pr-4">{{ row.institution.name }}</td>
-          <td class="py-2 pr-4">{{ row.count }}</td>
-          <td class="py-2">{{ row.share }} %</td>
-        </tr>
-      {% empty %}
-        <tr><td colspan="3" class="py-4 text-stone-600">{% translate "No institution yet." %}</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
+<figure class="mt-6 min-w-0 rounded-2xl border border-stone-200 p-5">
+  <figcaption>
+    <p class="font-semibold text-stone-900">{% translate "Training activity" %}</p>
+    <p class="text-sm text-stone-500">{% translate "Enrolments and certificates per month, last twelve months." %}</p>
+  </figcaption>
+  {% translate "Month" as label_header %}{% translate "No enrolment over the last twelve months." as empty_text %}
+  {% include "dashboard/charts/_lines.html" with chart=team.training_activity chart_id="training-indicators" %}
+</figure>
+
+<div class="mt-6 grid gap-6 xl:grid-cols-[3fr_2fr]">
+  <figure class="min-w-0 rounded-2xl border border-stone-200 p-5">
+    <figcaption>
+      <p class="font-semibold text-stone-900">{% translate "Active members by institution" %}</p>
+      <p class="text-sm text-stone-500">{% translate "Primary affiliation only. A balance indicator between partner institutions." %}</p>
+    </figcaption>
+    {% translate "No member yet." as empty_text %}
+    {% include "dashboard/charts/_ranked.html" with items=team.institutions show_share=True %}
+  </figure>
+  <dl class="grid content-start gap-4">
+    {% for label, value in counters %}
+      <div class="rounded-2xl border border-stone-200 p-5">
+        <dt class="text-sm text-stone-600">{{ label }}</dt>
+        <dd class="mt-2 text-3xl font-semibold leading-none text-stone-900">{{ value }}</dd>
+      </div>
+    {% endfor %}
+  </dl>
 </div>
 {% endblock %}

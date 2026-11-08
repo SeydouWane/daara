@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: DAARA 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-08 17:48+0000\n"
+"POT-Creation-Date: 2026-11-08 23:40+0000\n"
 "PO-Revision-Date: 2026-10-31 21:30+0000\n"
 "Last-Translator: \n"
 "Language-Team: DAARA\n"
@@ -83,13 +83,12 @@ msgstr "Projets"
 #: apps/core/admin_site.py:24 apps/core/models.py:253
 #: apps/core/navigation.py:57 apps/dashboard/navigation.py:127
 #: apps/members/apps.py:7 templates/core/about.html:43
-#: templates/core/axes.html:28 templates/dashboard/indicators.html:25
-#: templates/members/directory.html:4 templates/members/directory.html:7
-#: templates/members/profile.html:17
+#: templates/core/axes.html:28 templates/members/directory.html:4
+#: templates/members/directory.html:7 templates/members/profile.html:17
 msgid "Members"
 msgstr "Membres"
 
-#: apps/core/admin_site.py:25 apps/dashboard/views.py:179
+#: apps/core/admin_site.py:25 apps/dashboard/views.py:208
 #: templates/core/partners.html:7 templates/projects/project_detail.html:94
 msgid "Partner institutions"
 msgstr "Institutions partenaires"
@@ -402,7 +401,9 @@ msgstr "visible"
 
 #: apps/core/models.py:248 apps/core/navigation.py:47 apps/core/views.py:32
 #: apps/core/views.py:108 apps/dashboard/navigation.py:118
-#: templates/core/home.html:119 templates/members/profile.html:50
+#: templates/core/home.html:119 templates/dashboard/charts/_team_tiles.html:7
+#: templates/dashboard/home.html:80 templates/dashboard/indicators.html:19
+#: templates/members/profile.html:50
 #: templates/research/publication_detail.html:14
 #: templates/research/publication_list.html:4
 #: templates/research/publication_list.html:8
@@ -426,7 +427,7 @@ msgid "Training"
 msgstr "Formation"
 
 #: apps/core/models.py:254 apps/core/navigation.py:46 apps/core/views.py:114
-#: apps/dashboard/navigation.py:117 apps/dashboard/views.py:180
+#: apps/dashboard/navigation.py:117 apps/dashboard/views.py:209
 #: templates/core/about.html:22 templates/core/axes.html:4
 #: templates/core/axes.html:8 templates/core/home.html:93
 #: templates/members/profile.html:84
@@ -503,6 +504,7 @@ msgid "Partners"
 msgstr "Partenaires"
 
 #: apps/core/navigation.py:54 apps/core/navigation.py:55
+#: templates/dashboard/charts/_team_tiles.html:22
 msgid "Ongoing projects"
 msgstr "Projets en cours"
 
@@ -550,7 +552,8 @@ msgstr "Politique de confidentialité"
 msgid "%(kind)s “%(name)s”"
 msgstr "%(kind)s « %(name)s »"
 
-#: apps/core/views.py:36 apps/core/views.py:107 apps/dashboard/views.py:177
+#: apps/core/views.py:36 apps/core/views.py:107
+#: templates/dashboard/charts/_team_tiles.html:12
 msgid "Active members"
 msgstr "Membres actifs"
 
@@ -746,6 +749,14 @@ msgstr "Après le webinaire"
 msgid "Deadline and link"
 msgstr "Date limite et lien"
 
+#: apps/dashboard/indicators.py:145 apps/dashboard/navigation.py:106
+msgid "Enrolments"
+msgstr "Inscriptions aux formations"
+
+#: apps/dashboard/indicators.py:146
+msgid "Certificates issued"
+msgstr "Certificats délivrés"
+
 #: apps/dashboard/manage.py:264
 msgid "Question"
 msgstr "Question"
@@ -769,8 +780,7 @@ msgstr "Inscriptions"
 msgid "Name"
 msgstr "Nom"
 
-#: apps/dashboard/manage.py:350 templates/dashboard/indicators.html:24
-#: templates/members/directory.html:21
+#: apps/dashboard/manage.py:350 templates/members/directory.html:21
 msgid "Institution"
 msgstr "Institution"
 
@@ -789,12 +799,13 @@ msgstr "Vue d'ensemble"
 msgid "My profile"
 msgstr "Mon profil"
 
-#: apps/dashboard/navigation.py:90 templates/dashboard/my_courses.html:4
+#: apps/dashboard/navigation.py:90 templates/dashboard/home.html:50
+#: templates/dashboard/my_courses.html:4
 #: templates/dashboard/my_courses.html:10
 msgid "My courses"
 msgstr "Mes formations"
 
-#: apps/dashboard/navigation.py:94
+#: apps/dashboard/navigation.py:94 templates/dashboard/indicators.html:8
 msgid "Follow-up"
 msgstr "Suivi"
 
@@ -809,13 +820,9 @@ msgid "Translations"
 msgstr "Traductions"
 
 #: apps/dashboard/navigation.py:98 templates/dashboard/indicators.html:4
-#: templates/dashboard/indicators.html:7
+#: templates/dashboard/indicators.html:9
 msgid "Indicators"
 msgstr "Indicateurs"
-
-#: apps/dashboard/navigation.py:106
-msgid "Enrolments"
-msgstr "Inscriptions aux formations"
 
 #: apps/dashboard/navigation.py:107
 msgid "Certificates"
@@ -865,37 +872,49 @@ msgstr "Rôles"
 msgid "Grades"
 msgstr "Grades"
 
-#: apps/dashboard/views.py:95
+#: apps/dashboard/views.py:74
+msgid "Contents to review"
+msgstr "Contenus à valider"
+
+#: apps/dashboard/views.py:83
+msgid "Contents to translate"
+msgstr "Contenus à traduire"
+
+#: apps/dashboard/views.py:92
+msgid "Roles expiring within 30 days"
+msgstr "Rôles qui expirent dans les 30 jours"
+
+#: apps/dashboard/views.py:131
 msgid "Your profile has been saved."
 msgstr "Votre profil est enregistré."
 
-#: apps/dashboard/views.py:136
+#: apps/dashboard/views.py:162
 msgid "Member biography"
 msgstr "Biographie de membre"
 
-#: apps/dashboard/views.py:137
+#: apps/dashboard/views.py:163
 msgid "Axis description"
 msgstr "Description d'axe"
 
-#: apps/dashboard/views.py:138
+#: apps/dashboard/views.py:164
 msgid "Project description"
 msgstr "Description de projet"
 
-#: apps/dashboard/views.py:139
+#: apps/dashboard/views.py:165
 msgid "Editorial page"
 msgstr "Page éditoriale"
 
-#: apps/dashboard/views.py:178 apps/members/models.py:153
+#: apps/dashboard/views.py:207 apps/members/models.py:153
 #: templates/members/_directory_results.html:14
 #: templates/members/profile.html:28
 msgid "Alumni"
 msgstr "Alumni"
 
-#: apps/dashboard/views.py:322
+#: apps/dashboard/views.py:343
 msgid "After this change you could no longer manage this content."
 msgstr "Après cette modification, vous ne pourriez plus gérer ce contenu."
 
-#: apps/dashboard/views.py:337
+#: apps/dashboard/views.py:358
 msgid ""
 "You cannot publish this content yourself: save it as a draft or submit it "
 "for review."
@@ -903,22 +922,22 @@ msgstr ""
 "Vous ne pouvez pas publier ce contenu vous-même : enregistrez-le en "
 "brouillon ou soumettez-le à relecture."
 
-#: apps/dashboard/views.py:390
+#: apps/dashboard/views.py:411
 #, python-format
 msgid "“%(object)s” has been saved."
 msgstr "« %(object)s » a été enregistré."
 
-#: apps/dashboard/views.py:421
+#: apps/dashboard/views.py:442
 msgid "You cannot delete your own account."
 msgstr "Vous ne pouvez pas supprimer votre propre compte."
 
-#: apps/dashboard/views.py:430
+#: apps/dashboard/views.py:451
 #, python-format
 msgid "“%(object)s” is still used elsewhere and cannot be deleted."
 msgstr ""
 "« %(object)s » est encore utilisé ailleurs et ne peut pas être supprimé."
 
-#: apps/dashboard/views.py:434
+#: apps/dashboard/views.py:455
 #, python-format
 msgid "“%(object)s” has been deleted."
 msgstr "« %(object)s » a été supprimé."
@@ -1524,6 +1543,7 @@ msgid "publications"
 msgstr "publications"
 
 #: apps/research/models.py:174 templates/components/publication_item.html:7
+#: templates/dashboard/indicators.html:38
 #: templates/research/publication_detail.html:20
 msgid "Open access"
 msgstr "Accès ouvert"
@@ -2146,7 +2166,7 @@ msgstr "Vous êtes inscrit. Une confirmation a été envoyée à %(email)s."
 msgid "administration"
 msgstr "administration"
 
-#: templates/base.html:19
+#: templates/base.html:20
 msgid "Skip to content"
 msgstr "Aller au contenu"
 
@@ -2511,36 +2531,169 @@ msgstr "Rôles actifs"
 msgid "No active role"
 msgstr "Aucun rôle actif"
 
-#: templates/dashboard/home.html:7
+#: templates/dashboard/charts/_columns.html:29
+#: templates/dashboard/charts/_lines.html:40
+msgid "Show the data"
+msgstr "Voir les données"
+
+#: templates/dashboard/charts/_lines.html:11
+msgid "Legend"
+msgstr "Légende"
+
+#: templates/dashboard/charts/_lines.html:20
+msgid "Chart: use the arrow keys to read each month"
+msgstr "Graphique : utilisez les flèches du clavier pour lire chaque mois"
+
+#: templates/dashboard/charts/_team_tiles.html:6
+#: templates/dashboard/home.html:37
+#, python-format
+msgid "%(counter)s in %(year)s"
+msgid_plural "%(counter)s in %(year)s"
+msgstr[0] "%(counter)s en %(year)s"
+msgstr[1] "%(counter)s en %(year)s"
+
+#: templates/dashboard/charts/_team_tiles.html:11
+#, python-format
+msgid "from %(counter)s institution"
+msgid_plural "from %(counter)s institutions"
+msgstr[0] "de %(counter)s institution"
+msgstr[1] "de %(counter)s institutions"
+
+#: templates/dashboard/charts/_team_tiles.html:16
+#, python-format
+msgid "%(datasets)s datasets · %(models)s models"
+msgstr "%(datasets)s jeux de données · %(models)s modèles"
+
+#: templates/dashboard/charts/_team_tiles.html:17
+msgid "Datasets and models"
+msgstr "Jeux de données et modèles"
+
+#: templates/dashboard/charts/_team_tiles.html:21
+#, python-format
+msgid "%(counter)s completed"
+msgid_plural "%(counter)s completed"
+msgstr[0] "%(counter)s terminé"
+msgstr[1] "%(counter)s terminés"
+
+#: templates/dashboard/charts/_team_tiles.html:26
+#, python-format
+msgid "%(enrollments)s enrolments · %(certificates)s certificates"
+msgstr "%(enrollments)s inscriptions · %(certificates)s certificats"
+
+#: templates/dashboard/charts/_team_tiles.html:27
+msgid "Published courses"
+msgstr "Formations publiées"
+
+#: templates/dashboard/charts/_team_tiles.html:31
+#, python-format
+msgid "%(calls)s open calls · %(registrations)s registrations"
+msgstr "%(calls)s appels ouverts · %(registrations)s inscriptions"
+
+#: templates/dashboard/charts/_team_tiles.html:32
+msgid "Upcoming webinars"
+msgstr "Webinaires à venir"
+
+#: templates/dashboard/home.html:10
 #, python-format
 msgid "Welcome, %(name)s"
 msgstr "Bienvenue, %(name)s"
 
-#: templates/dashboard/home.html:8
+#: templates/dashboard/home.html:11
 msgid "Your menu combines the rights of all your active roles."
 msgstr "Votre menu réunit les droits de tous vos rôles actifs."
 
-#: templates/dashboard/home.html:10
+#: templates/dashboard/home.html:15
+msgid "To do"
+msgstr "À faire"
+
+#: templates/dashboard/home.html:33
+msgid "My activity"
+msgstr "Mon activité"
+
+#: templates/dashboard/home.html:38
+msgid "My publications"
+msgstr "Mes publications"
+
+#: templates/dashboard/home.html:44
+#, python-format
+msgid "%(counter)s draft"
+msgid_plural "%(counter)s drafts"
+msgstr[0] "%(counter)s brouillon"
+msgstr[1] "%(counter)s brouillons"
+
+#: templates/dashboard/home.html:45
+msgid "Submitted for review"
+msgstr "Soumis à relecture"
+
+#: templates/dashboard/home.html:49
+#, python-format
+msgid "%(completed)s completed · %(certificates)s certificates"
+msgstr "%(completed)s terminées · %(certificates)s certificats"
+
+#: templates/dashboard/home.html:59 templates/dashboard/my_courses.html:31
+msgid "Continue"
+msgstr "Continuer"
+
+#: templates/dashboard/home.html:70
+msgid "The team in figures"
+msgstr "L'équipe en chiffres"
+
+#: templates/dashboard/home.html:71
+msgid "All indicators"
+msgstr "Tous les indicateurs"
+
+#: templates/dashboard/home.html:77 templates/dashboard/indicators.html:16
+msgid "Publications per year"
+msgstr "Publications par année"
+
+#: templates/dashboard/home.html:78 templates/dashboard/indicators.html:17
+msgid "Published works of the members, last ten years."
+msgstr "Travaux publiés des membres, sur les dix dernières années."
+
+#: templates/dashboard/home.html:80 templates/dashboard/indicators.html:19
+#: templates/research/production_list.html:24
+#: templates/research/publication_detail.html:64
+#: templates/research/publication_list.html:22
+msgid "Year"
+msgstr "Année"
+
+#: templates/dashboard/home.html:85 templates/dashboard/indicators.html:47
+msgid "Training activity"
+msgstr "Activité de formation"
+
+#: templates/dashboard/home.html:86 templates/dashboard/indicators.html:48
+msgid "Enrolments and certificates per month, last twelve months."
+msgstr "Inscriptions et certificats par mois, sur les douze derniers mois."
+
+#: templates/dashboard/home.html:88 templates/dashboard/indicators.html:50
+msgid "Month"
+msgstr "Mois"
+
+#: templates/dashboard/home.html:88 templates/dashboard/indicators.html:50
+msgid "No enrolment over the last twelve months."
+msgstr "Aucune inscription sur les douze derniers mois."
+
+#: templates/dashboard/home.html:96
 msgid "Your roles"
 msgstr "Vos rôles"
 
-#: templates/dashboard/home.html:16
+#: templates/dashboard/home.html:102
 msgid "Role"
 msgstr "Rôle"
 
-#: templates/dashboard/home.html:17
+#: templates/dashboard/home.html:103
 msgid "Scope"
 msgstr "Périmètre"
 
-#: templates/dashboard/home.html:18
+#: templates/dashboard/home.html:104
 msgid "Since"
 msgstr "Depuis le"
 
-#: templates/dashboard/home.html:19
+#: templates/dashboard/home.html:105
 msgid "Until"
 msgstr "Jusqu'au"
 
-#: templates/dashboard/home.html:35
+#: templates/dashboard/home.html:121
 msgid ""
 "You have no active role yet. An administrator or an axis lead will assign "
 "one."
@@ -2548,24 +2701,53 @@ msgstr ""
 "Vous n'avez pas encore de rôle actif. Un administrateur ou un responsable "
 "d'axe vous en attribuera un."
 
-#: templates/dashboard/indicators.html:18
+#: templates/dashboard/indicators.html:10
+msgid ""
+"The activity of the team, computed live from the catalogue, the training "
+"courses and the webinars."
+msgstr ""
+"L'activité de l'équipe, calculée en direct à partir du catalogue, des "
+"formations et des webinaires."
+
+#: templates/dashboard/indicators.html:26
+msgid "Publications by type"
+msgstr "Publications par type"
+
+#: templates/dashboard/indicators.html:27
+msgid "All years."
+msgstr "Toutes années confondues."
+
+#: templates/dashboard/indicators.html:29
+msgid "No publication yet."
+msgstr "Aucune publication pour l'instant."
+
+#: templates/dashboard/indicators.html:34
+msgid "Open science"
+msgstr "Science ouverte"
+
+#: templates/dashboard/indicators.html:35
+msgid "Share of the publications freely readable online."
+msgstr "Part des publications lisibles librement en ligne."
+
+#: templates/dashboard/indicators.html:39
+#, python-format
+msgid "%(count)s publications out of %(total)s"
+msgstr "%(count)s publications sur %(total)s"
+
+#: templates/dashboard/indicators.html:57
 msgid "Active members by institution"
 msgstr "Membres actifs par institution"
 
-#: templates/dashboard/indicators.html:19
+#: templates/dashboard/indicators.html:58
 msgid ""
 "Primary affiliation only. A balance indicator between partner institutions."
 msgstr ""
 "Rattachement principal uniquement. Un indicateur d'équilibre entre "
 "institutions partenaires."
 
-#: templates/dashboard/indicators.html:26
-msgid "Share"
-msgstr "Part"
-
-#: templates/dashboard/indicators.html:37
-msgid "No institution yet."
-msgstr "Aucune institution pour le moment."
+#: templates/dashboard/indicators.html:60
+msgid "No member yet."
+msgstr "Aucun membre pour l'instant."
 
 #: templates/dashboard/manage/_authors.html:4
 msgid "Authors"
@@ -2843,10 +3025,6 @@ msgstr "terminée le %(date)s"
 #: templates/dashboard/my_courses.html:24
 msgid "Progress"
 msgstr "Avancement"
-
-#: templates/dashboard/my_courses.html:31
-msgid "Continue"
-msgstr "Continuer"
 
 #: templates/dashboard/my_courses.html:40
 msgid "You are not enrolled in any course yet."
@@ -3241,12 +3419,6 @@ msgstr "Tous les modèles et le code"
 #: templates/research/production_detail.html:41
 msgid "The description is not available yet."
 msgstr "La description n'est pas encore disponible."
-
-#: templates/research/production_list.html:24
-#: templates/research/publication_detail.html:64
-#: templates/research/publication_list.html:22
-msgid "Year"
-msgstr "Année"
 
 #: templates/research/production_list.html:38
 #: templates/research/publication_list.html:36
@@ -3804,6 +3976,12 @@ msgstr "Les prochaines séances seront annoncées ici et dans les actualités."
 #: templates/training/webinar_list.html:30
 msgid "Past webinars"
 msgstr "Webinaires passés"
+
+#~ msgid "Share"
+#~ msgstr "Part"
+
+#~ msgid "No institution yet."
+#~ msgstr "Aucune institution pour le moment."
 
 #~ msgid ""
 #~ "Contents submitted by PhD students and external collaborators wait here "

@@ -7,7 +7,7 @@
 {% block content %}
 {% include "training/_learning_header.html" with title=quiz.title eyebrow=quiz.placement %}
 
-<div class="mx-auto grid max-w-6xl gap-10 px-4 py-10 lg:grid-cols-[1fr_18rem]">
+<div class="mx-auto grid max-w-6xl gap-10 px-4 py-10 lg:grid-cols-[1fr_22rem]">
   <div class="min-w-0">
     <ul class="flex flex-wrap gap-x-6 gap-y-2 text-sm text-stone-600">
       <li>{% blocktranslate count counter=form.questions|length %}{{ counter }} question{% plural %}{{ counter }} questions{% endblocktranslate %}</li>
