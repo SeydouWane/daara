@@ -4,6 +4,7 @@
 //    extérieur et avec Échap (le focus revient sur le bouton du menu).
 //  - Sidebar de l'espace (details[data-sidebar]) : replié sur petit écran, toujours
 //    ouvert sur grand écran.
+//  - Boutons « Copier » et « Imprimer » : cachés tant que JavaScript ne les active pas.
 (() => {
   const menus = () => document.querySelectorAll("details[data-menu][open]");
   const closeAll = (except) => {
@@ -50,6 +51,12 @@
         }, 2500);
       });
     }
+  }
+
+  // Boutons « Imprimer » (button[data-print]) : affichés seulement avec JavaScript.
+  for (const button of document.querySelectorAll("button[data-print]")) {
+    button.hidden = false;
+    button.addEventListener("click", () => window.print());
   }
 
   const sidebar = document.querySelector("details[data-sidebar]");

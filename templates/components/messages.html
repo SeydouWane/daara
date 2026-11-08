@@ -1,0 +1,7 @@
+{% comment %}Messages de confirmation (inscription, test réussi…), en haut des pages publiques.{% endcomment %}{% if messages %}
+<div class="mx-auto max-w-6xl px-4 pt-6 print:hidden">
+  {% for message in messages %}
+    <div role="status" class="mb-3 rounded-xl border px-4 py-3 text-sm {% if message.level_tag == 'error' %}border-red-200 bg-red-50 text-red-800{% else %}border-brand-100 bg-brand-50 text-brand-900{% endif %}">{{ message }}</div>
+  {% endfor %}
+</div>
+{% endif %}

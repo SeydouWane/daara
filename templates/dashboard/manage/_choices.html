@@ -1,0 +1,38 @@
+{% load i18n %}{% comment %}Réponses proposées pour une question de test, avec la ou les bonnes réponses cochées.{% endcomment %}
+<fieldset class="rounded-2xl border border-stone-200 p-5 sm:p-6">
+  <legend class="px-2 font-display text-lg font-bold text-brand-900">{% translate "Answers" %}</legend>
+  <p class="text-sm text-stone-600">{% translate "At least two answers. Tick the correct one, or the correct ones for a question with several correct answers." %}</p>
+  {{ formset.management_form }}
+  {% if formset.non_form_errors %}<p class="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">{{ formset.non_form_errors|join:" " }}</p>{% endif %}
+  <div class="mt-4 overflow-x-auto">
+    <table class="w-full text-left text-sm">
+      <thead class="text-stone-600">
+        <tr>
+          {% for field in formset.empty_form.visible_fields %}
+            {% if field.name != "is_correct" and field.name != "DELETE" %}<th scope="col" class="pb-2 pr-3 font-medium">{{ field.label }}</th>{% endif %}
+          {% endfor %}
+          <th scope="col" class="w-24 pb-2 pr-3 text-center font-medium">{% translate "Correct" %}</th>
+          <th scope="col" class="w-20 pb-2 text-center font-medium">{% translate "Remove" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for choice in formset %}
+          <tr class="align-top">
+            {% for field in choice.visible_fields %}
+              {% if field.name != "is_correct" and field.name != "DELETE" %}
+                <td class="py-1.5 pr-3">
+                  {% if forloop.first %}{% for hidden in choice.hidden_fields %}{{ hidden }}{% endfor %}{% endif %}
+                  <label class="sr-only" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+                  {% if field.errors %}<p class="mt-1 text-xs text-red-700" role="alert">{{ field.errors|join:" " }}</p>{% endif %}
+                </td>
+              {% endif %}
+            {% endfor %}
+            <td class="py-1.5 pr-3 text-center align-middle"><label class="sr-only" for="{{ choice.is_correct.id_for_label }}">{% translate "Correct" %}</label>{{ choice.is_correct }}</td>
+            <td class="py-1.5 text-center align-middle">{% if choice.instance.pk %}<label class="sr-only" for="{{ choice.DELETE.id_for_label }}">{% translate "Remove" %}</label>{{ choice.DELETE }}{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="mt-2 text-xs text-stone-500">{% translate "Save to get more empty lines." %}</p>
+</fieldset>

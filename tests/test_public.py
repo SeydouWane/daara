@@ -39,17 +39,23 @@ def team(make_user, axis):
     ]
 
 
-def test_main_menu_shows_sections_and_upcoming_modules(client):
+def test_main_menu_shows_every_section(client):
     html = client.get("/fr/").content.decode()
     for label in ("À propos", "Recherche", "Membres", "Formation et actualités", "Contact"):
         assert label in html
-    assert 'href="/fr/about/"' in html
-    assert 'href="/fr/members/"' in html
-    assert 'href="/fr/datasets/"' in html
-    assert 'href="/fr/projects/"' in html
-    # Les formations n'existent pas encore : libellé « bientôt », sans lien.
-    assert "bientôt" in html
-    assert "/fr/training/" not in html
+    for url in ("/fr/about/", "/fr/members/", "/fr/datasets/", "/fr/training/", "/fr/news/"):
+        assert f'href="{url}"' in html
+    assert 'href="/fr/webinars/"' in html
+    # Tous les modules du menu existent : plus aucun libellé « bientôt ».
+    assert "bientôt" not in html
+
+
+def test_ongoing_projects_have_their_own_menu_entry(client):
+    html = client.get("/fr/").content.decode()
+    assert 'href="/fr/projects/?status=ongoing"' in html
+    assert "Projets en cours" in html
+    # Les projets ne sont plus listés dans le menu Recherche.
+    assert 'href="/fr/projects/"' not in html
 
 
 def test_language_selector_marks_the_current_language(client):

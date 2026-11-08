@@ -12,8 +12,11 @@
   --color-brand-700: #0f5c4a;
   --color-brand-800: #0b4a3b;
   --color-brand-900: #08362b;
+  --color-ochre-50: #fff8eb;
+  --color-ochre-200: #fbd48a;
   --color-ochre-500: #d97706;
   --color-ochre-700: #b45309;
+  --color-ochre-800: #92400e;
 }
 
 /* Polices servies par DAARA (copiées par scripts/copy-vendor.mjs). latin-ext couvre

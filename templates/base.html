@@ -21,6 +21,7 @@
   {% admin_bar %}
   {% include "components/header.html" %}
   <main id="contenu" class="flex-1">
+    {% block messages %}{% include "components/messages.html" %}{% endblock %}
     {% block content %}{% endblock %}
   </main>
   {% include "components/footer.html" %}

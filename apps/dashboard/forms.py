@@ -15,8 +15,21 @@ from apps.members.models import (
     RoleAssignment,
     User,
 )
+from apps.news.models import NewsItem
 from apps.projects.models import Project
 from apps.research.models import AIModel, Authorship, Dataset, Publication
+from apps.training.models import (
+    Certificate,
+    Choice,
+    Course,
+    CourseModule,
+    Enrollment,
+    Question,
+    Quiz,
+    Sequence,
+    Webinar,
+    WebinarRegistration,
+)
 
 INPUT_CLASSES = "mt-1 block w-full rounded border border-stone-300 px-3 py-2"
 FIELD_CLASSES = (
@@ -107,6 +120,10 @@ class ManageForm(forms.ModelForm):
         db_field = next((f for f in self._meta.model._meta.fields if f.name == name), None)
         if isinstance(field, forms.DateField):
             field.widget = widget = forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"})
+        elif isinstance(field, forms.DateTimeField):
+            field.widget = widget = forms.DateTimeInput(
+                format="%Y-%m-%dT%H:%M", attrs={"type": "datetime-local"}
+            )
         elif type(widget) is forms.TextInput and (getattr(db_field, "max_length", 0) or 0) >= 200:
             field.widget = widget = forms.Textarea(attrs={"rows": 4})
         elif isinstance(widget, forms.Textarea):
@@ -574,3 +591,244 @@ def authorship_formset(parent_model):
     return forms.inlineformset_factory(
         parent_model, Authorship, form=AuthorshipForm, extra=2, can_delete=True
     )
+
+
+# Formations, webinaires, actualités -------------------------------------------------------
+
+COURSE_SECTIONS = (
+    (None, ("title", "slug", "status", "summary")),
+    (_("Presentation"), ("description", "objectives", "prerequisites")),
+    (_("Organisation"), ("level", "language", "duration_hours", "axis", "instructors")),
+    (_("Enrolment and certificate"), ("is_open", "certificate_enabled")),
+    (_("Cover image"), ("image", "image_alt")),
+)
+
+
+class CourseForm(AutoSlugMixin, ManageForm):
+    sections = COURSE_SECTIONS
+
+    class Meta:
+        model = Course
+        fields = expand(Course, COURSE_SECTIONS)
+        widgets = {"instructors": forms.CheckboxSelectMultiple}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for code in LANGUAGES:
+            self.fields[f"objectives_{code}"].widget.attrs["rows"] = 5
+            self.fields[f"prerequisites_{code}"].widget.attrs["rows"] = 3
+
+
+# Les éléments d'une formation (modules, séquences, tests, questions) se rattachent à leur
+# parent par l'adresse de la page d'ajout (?course=…) : leur formulaire n'a pas ce champ.
+
+MODULE_SECTIONS = ((None, ("title", "summary", "order")),)
+
+
+class CourseModuleForm(ManageForm):
+    sections = MODULE_SECTIONS
+
+    class Meta:
+        model = CourseModule
+        fields = expand(CourseModule, MODULE_SECTIONS)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for code in LANGUAGES:
+            self.fields[f"summary_{code}"].widget.attrs["rows"] = 3
+
+
+SEQUENCE_SECTIONS = (
+    (None, ("title", "order", "duration_minutes")),
+    (_("Content"), ("body",)),
+    (_("Video and resource"), ("video_url", "resource_url")),
+)
+
+
+class SequenceForm(ManageForm):
+    sections = SEQUENCE_SECTIONS
+
+    class Meta:
+        model = Sequence
+        fields = expand(Sequence, SEQUENCE_SECTIONS)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for code in LANGUAGES:
+            self.fields[f"body_{code}"].widget.attrs["rows"] = 18
+
+
+QUIZ_SECTIONS = (
+    (None, ("title", "instructions")),
+    (_("Place in the course"), ("module", "sequence")),
+    (_("Rules"), ("pass_mark", "max_attempts")),
+)
+
+
+class QuizForm(ManageForm):
+    """Test d'une formation : module ou séquence choisis parmi ceux de cette formation."""
+
+    sections = QUIZ_SECTIONS
+
+    class Meta:
+        model = Quiz
+        fields = expand(Quiz, QUIZ_SECTIONS)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        course_id = self.instance.course_id
+        self.fields["module"].queryset = CourseModule.objects.filter(course_id=course_id)
+        self.fields["sequence"].queryset = Sequence.objects.filter(
+            module__course_id=course_id
+        ).select_related("module")
+        self.fields["sequence"].label_from_instance = lambda s: f"{s.module} › {s}"
+        for code in LANGUAGES:
+            self.fields[f"instructions_{code}"].widget.attrs["rows"] = 3
+
+
+QUESTION_SECTIONS = ((None, ("text", "kind", "explanation", "order")),)
+
+
+class QuestionForm(ManageForm):
+    sections = QUESTION_SECTIONS
+
+    class Meta:
+        model = Question
+        fields = expand(Question, QUESTION_SECTIONS)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for code in LANGUAGES:
+            self.fields[f"text_{code}"].widget.attrs["rows"] = 3
+            self.fields[f"explanation_{code}"].widget.attrs["rows"] = 3
+
+
+class ChoiceForm(forms.ModelForm):
+    class Meta:
+        model = Choice
+        fields = [*(f"text_{code}" for code in LANGUAGES), "is_correct"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name, field in self.fields.items():
+            if name == "is_correct":
+                field.widget.attrs["class"] = CHECK_CLASSES
+            else:
+                field.widget.attrs["class"] = FIELD_CLASSES.replace("mt-1 ", "")
+
+
+class ChoiceFormSet(forms.BaseInlineFormSet):
+    """Au moins deux réponses, au moins une juste ; une seule pour une question à réponse
+    unique. Le type est lu sur la question, que le formulaire principal vient de remplir."""
+
+    def clean(self):
+        super().clean()
+        if any(self.errors):
+            return
+        kept = [
+            form.cleaned_data
+            for form in self.forms
+            if form.cleaned_data and not form.cleaned_data.get("DELETE")
+        ]
+        correct = sum(1 for data in kept if data.get("is_correct"))
+        if len(kept) < 2:
+            raise forms.ValidationError(_("A question needs at least two answers."))
+        if not correct:
+            raise forms.ValidationError(_("Tick at least one correct answer."))
+        if self.instance.kind == Question.Kind.SINGLE and correct > 1:
+            raise forms.ValidationError(
+                _(
+                    "This question has one correct answer only: tick a single answer, or "
+                    "choose “Several correct answers”."
+                )
+            )
+
+
+choice_formset = forms.inlineformset_factory(
+    Question, Choice, form=ChoiceForm, formset=ChoiceFormSet, extra=4, can_delete=True
+)
+
+
+ENROLMENT_SECTIONS = ((None, ("user", "course")),)
+
+
+class EnrollmentForm(ManageForm):
+    """Inscription faite par un administrateur, pour le compte d'un apprenant."""
+
+    sections = ENROLMENT_SECTIONS
+
+    class Meta:
+        model = Enrollment
+        fields = ["user", "course"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk:
+            self.fields["user"].disabled = self.fields["course"].disabled = True
+
+
+CERTIFICATE_SECTIONS = ((None, ("holder_name",)),)
+
+
+class CertificateForm(ManageForm):
+    """Seul le nom imprimé se corrige ; le reste est établi à la délivrance."""
+
+    sections = CERTIFICATE_SECTIONS
+
+    class Meta:
+        model = Certificate
+        fields = ["holder_name"]
+
+
+WEBINAR_SECTIONS = (
+    (None, ("title", "slug", "status", "summary")),
+    (
+        _("Date and speakers"),
+        ("starts_at", "duration_minutes", "language", "axis", "speakers", "guest_speakers"),
+    ),
+    (_("Description"), ("description",)),
+    (_("Participation"), ("registration_required", "capacity", "join_url")),
+    (_("After the webinar"), ("recording_url", "slides_url", "doi")),
+    (_("Cover image"), ("image", "image_alt")),
+)
+
+
+class WebinarForm(AutoSlugMixin, ManageForm):
+    sections = WEBINAR_SECTIONS
+
+    class Meta:
+        model = Webinar
+        fields = expand(Webinar, WEBINAR_SECTIONS)
+        widgets = {"speakers": forms.CheckboxSelectMultiple}
+
+
+REGISTRATION_SECTIONS = ((None, ("webinar", "first_name", "last_name", "email", "institution")),)
+
+
+class WebinarRegistrationForm(ManageForm):
+    sections = REGISTRATION_SECTIONS
+
+    class Meta:
+        model = WebinarRegistration
+        fields = ["webinar", "first_name", "last_name", "email", "institution"]
+
+
+NEWS_SECTIONS = (
+    (None, ("kind", "title", "slug", "status", "published_on", "summary")),
+    (_("Content"), ("body",)),
+    (_("Deadline and link"), ("deadline", "link", "axis")),
+    (_("Cover image"), ("image", "image_alt")),
+)
+
+
+class NewsItemForm(AutoSlugMixin, ManageForm):
+    sections = NEWS_SECTIONS
+
+    class Meta:
+        model = NewsItem
+        fields = expand(NewsItem, NEWS_SECTIONS)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for code in LANGUAGES:
+            self.fields[f"body_{code}"].widget.attrs["rows"] = 18

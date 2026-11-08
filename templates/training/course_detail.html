@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% load i18n daara %}
+
+{% block title %}{{ course.title|truncatechars:60 }} — DAARA{% endblock %}
+{% block meta %}<meta name="description" content="{{ course.summary }}">{% endblock %}
+
+{% block content %}
+<div class="hero-glow relative overflow-hidden text-white">
+  <div class="pattern-dots absolute inset-0" aria-hidden="true"></div>
+  <div class="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:py-16 {% if course.image %}md:grid-cols-[3fr_2fr]{% endif %}">
+    <div>
+      <nav aria-label="{% translate 'Breadcrumb' %}" class="text-sm text-white/70">
+        <ol class="flex flex-wrap gap-2">
+          <li><a href="{% url 'core:home' %}" class="hover:text-white hover:underline">{% translate "Home" %}</a></li>
+          <li aria-hidden="true">/</li>
+          <li><a href="{% url 'training:list' %}" class="hover:text-white hover:underline">{% translate "Training courses" %}</a></li>
+        </ol>
+      </nav>
+      <div class="mt-5 flex flex-wrap items-center gap-2 text-xs">
+        {% if course.status != "published" %}<span class="rounded-full bg-ochre-500 px-2.5 py-1 font-semibold text-stone-950">{{ course.get_status_display }}</span>{% endif %}
+        <span class="rounded-full bg-white/15 px-2.5 py-1 font-medium ring-1 ring-white/25">{{ course.get_level_display }}</span>
+        {% if course.certificate_enabled %}<span class="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 font-medium ring-1 ring-white/25">{% include "components/icon.html" with name="award" class="size-3.5" %}{% translate "Certificate on completion" %}</span>{% endif %}
+      </div>
+      <h1 class="mt-4 max-w-3xl font-display text-3xl font-bold leading-tight sm:text-4xl">{{ course.title }}</h1>
+      <p class="mt-5 max-w-2xl text-lg text-white/85">{{ course.summary }}</p>
+    </div>
+    {% if course.image %}
+      <div class="overflow-hidden rounded-2xl shadow-2xl ring-1 ring-white/20">
+        {% responsive_image course.image course.IMAGE_WIDTHS "(min-width: 768px) 40vw, 100vw" alt=course.image_alt css_class="aspect-[4/3] w-full object-cover" eager=True %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="mx-auto grid max-w-6xl gap-12 px-4 py-14 lg:grid-cols-[1fr_20rem]">
+  <div class="min-w-0 space-y-12">
+    {% if course.description %}
+      <section aria-labelledby="presentation">
+        <h2 id="presentation" class="font-display text-2xl font-bold text-brand-900">{% translate "About the course" %}</h2>
+        {% if fallback %}<p class="mt-4 inline-flex items-center gap-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-stone-800 ring-1 ring-ochre-500/40">{% include "components/icon.html" with name="globe" class="size-4" %}{{ fallback.message }}</p>{% endif %}
+        <div class="prose mt-4"{% if fallback %} lang="{{ fallback.lang }}"{% endif %}>{{ course.description|render_markdown }}</div>
+      </section>
+    {% endif %}
+
+    {% with objectives=course.objective_list %}
+      {% if objectives %}
+        <section aria-labelledby="objectifs">
+          <h2 id="objectifs" class="font-display text-2xl font-bold text-brand-900">{% translate "What you will learn" %}</h2>
+          <ul class="mt-5 grid gap-3 sm:grid-cols-2">
+            {% for objective in objectives %}
+              <li class="flex items-start gap-3 rounded-xl bg-brand-50/60 p-4 text-stone-800"><span class="mt-0.5 text-brand-700">{% include "components/icon.html" with name="check" class="size-5" %}</span>{{ objective }}</li>
+            {% endfor %}
+          </ul>
+        </section>
+      {% endif %}
+    {% endwith %}
+
+    {% if course.prerequisites %}
+      <section aria-labelledby="prerequis">
+        <h2 id="prerequis" class="font-display text-2xl font-bold text-brand-900">{% translate "Prerequisites" %}</h2>
+        <p class="mt-4 whitespace-pre-line text-stone-700">{{ course.prerequisites }}</p>
+      </section>
+    {% endif %}
+
+    <section aria-labelledby="programme">
+      <h2 id="programme" class="font-display text-2xl font-bold text-brand-900">{% translate "Programme" %}</h2>
+      {% if modules %}
+        <p class="mt-2 text-sm text-stone-600">{% blocktranslate count counter=sequence_count %}{{ counter }} sequence{% plural %}{{ counter }} sequences{% endblocktranslate %}{% if final_quiz %} · {% translate "final test" %}{% endif %}</p>
+        <div class="mt-6">{% include "training/_outline.html" with current=None %}</div>
+      {% else %}
+        <p class="mt-4 text-stone-600">{% translate "The programme is being written." %}</p>
+      {% endif %}
+    </section>
+
+    {% if instructors %}
+      <section aria-labelledby="formateurs">
+        <h2 id="formateurs" class="font-display text-2xl font-bold text-brand-900">{% translate "Instructors" %}</h2>
+        <ul class="mt-6 grid gap-4 sm:grid-cols-2">
+          {% for member in instructors %}
+            <li>
+              <a href="{{ member.get_absolute_url }}" class="flex items-center gap-4 rounded-2xl border border-stone-200 p-4 transition hover:border-brand-600 hover:shadow-md">
+                {% include "components/member_avatar.html" with size="sm" %}
+                <span><span class="block font-semibold text-stone-900">{{ member }}</span>{% if member.position %}<span class="text-sm text-stone-600">{{ member.position }}</span>{% endif %}</span>
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+  </div>
+
+  <aside class="space-y-6 lg:sticky lg:top-6 lg:self-start">
+    <div class="rounded-2xl border border-stone-200 p-5 shadow-sm">
+      {% if enrollment %}
+        <p class="text-sm font-semibold text-stone-500">{% translate "Your progress" %}</p>
+        <p class="mt-1 font-display text-3xl font-bold text-brand-900">{{ progress }} %</p>
+        <div class="mt-3 h-2 overflow-hidden rounded-full bg-stone-100" role="progressbar" aria-valuenow="{{ progress }}" aria-valuemin="0" aria-valuemax="100" aria-label="{% translate 'Your progress' %}"><div class="h-full rounded-full bg-brand-700" style="width: {{ progress }}%"></div></div>
+        {% if certificate %}
+          <a href="{{ certificate.get_absolute_url }}" class="mt-5 flex items-center justify-center gap-2 rounded-xl bg-ochre-700 px-4 py-3 font-semibold text-white hover:bg-ochre-800">{% include "components/icon.html" with name="award" class="size-5" %}{% translate "View my certificate" %}</a>
+        {% elif next_sequence %}
+          <a href="{% url 'training:sequence' course.slug next_sequence.pk %}" class="mt-5 flex items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 py-3 font-semibold text-white hover:bg-brand-800">{% if progress %}{% translate "Continue the course" %}{% else %}{% translate "Start the course" %}{% endif %}{% include "components/icon.html" with name="arrow" class="size-4" %}</a>
+        {% elif final_quiz %}
+          <a href="{% url 'training:quiz' course.slug final_quiz.pk %}" class="mt-5 flex items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 py-3 font-semibold text-white hover:bg-brand-800">{% translate "Go to the final test" %}</a>
+        {% endif %}
+        {% if enrollment.completed_at %}<p class="mt-3 text-sm text-stone-600">{% blocktranslate with date=enrollment.completed_at|date:"j F Y" %}Completed on {{ date }}.{% endblocktranslate %}</p>{% endif %}
+      {% elif course.status == "published" and course.is_open %}
+        <p class="font-semibold text-stone-900">{% translate "Free course, at your own pace." %}</p>
+        <p class="mt-1 text-sm text-stone-600">{% translate "Enrol to follow the sequences, take the tests and earn the certificate." %}</p>
+        {% if user.is_authenticated %}
+          <form method="post" action="{% url 'training:enroll' course.slug %}" class="mt-5">
+            {% csrf_token %}
+            <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 py-3 font-semibold text-white hover:bg-brand-800">{% translate "Enrol in the course" %}</button>
+          </form>
+        {% else %}
+          <a href="{% url 'members:login' %}?next={{ request.path|urlencode }}" class="mt-5 flex items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 py-3 font-semibold text-white hover:bg-brand-800">{% translate "Sign in to enrol" %}</a>
+        {% endif %}
+      {% elif course.status == "published" %}
+        <p class="font-semibold text-stone-900">{% translate "Enrolment is closed." %}</p>
+        <p class="mt-1 text-sm text-stone-600">{% translate "Enrolled learners keep their access to the course." %}</p>
+      {% else %}
+        <p class="font-semibold text-stone-900">{% translate "Preview" %}</p>
+        <p class="mt-1 text-sm text-stone-600">{% translate "This course is not published: only editors see it." %}</p>
+        {% if first_sequence %}<a href="{% url 'training:sequence' course.slug first_sequence.pk %}" class="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:underline">{% translate "Preview the sequences" %}{% include "components/icon.html" with name="arrow" class="size-4" %}</a>{% endif %}
+      {% endif %}
+    </div>
+
+    <dl class="space-y-4 rounded-2xl border border-stone-200 p-5 text-sm">
+      <div><dt class="text-stone-500">{% translate "Level" %}</dt><dd class="mt-0.5 font-medium">{{ course.get_level_display }}</dd></div>
+      {% if course.duration_hours %}<div><dt class="text-stone-500">{% translate "Duration" %}</dt><dd class="mt-0.5 font-medium">{% blocktranslate count counter=course.duration_hours %}{{ counter }} hour{% plural %}{{ counter }} hours{% endblocktranslate %}</dd></div>{% endif %}
+      {% if course.language %}<div><dt class="text-stone-500">{% translate "Teaching language" %}</dt><dd class="mt-0.5 font-medium uppercase">{{ course.language }}</dd></div>{% endif %}
+      {% if course.axis %}<div><dt class="text-stone-500">{% translate "Research axis" %}</dt><dd class="mt-0.5 font-medium"><a href="{{ course.axis.get_absolute_url }}" class="text-brand-700 hover:underline">{{ course.axis }}</a></dd></div>{% endif %}
+    </dl>
+    <a href="{% url 'training:list' %}" class="inline-flex items-center gap-1.5 text-sm font-medium text-brand-700 hover:underline">{% translate "All courses" %}</a>
+  </aside>
+</div>
+{% endblock %}

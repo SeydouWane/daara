@@ -18,6 +18,8 @@ urlpatterns += i18n_patterns(
     path("members/", include("apps.members.directory_urls")),
     path("", include("apps.research.urls")),
     path("projects/", include("apps.projects.urls")),
+    path("", include("apps.training.urls")),
+    path("news/", include("apps.news.urls")),
     path("dashboard/", include("apps.dashboard.urls")),
     path("", include("apps.core.urls")),
 )

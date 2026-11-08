@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Certificate" %} {{ certificate.code }} — DAARA{% endblock %}
+{% block meta %}
+<meta name="robots" content="noindex">
+{# Impression : le certificat seul, sur une page A4 à l'italienne. #}
+<style>@page { size: A4 landscape; margin: 0; }</style>
+{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-5xl px-4 py-10 print:max-w-none print:p-0">
+  <div class="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-brand-50 px-5 py-4 ring-1 ring-brand-100 print:hidden">
+    <p class="flex items-center gap-3 text-sm text-brand-900">
+      <span class="flex size-9 flex-none items-center justify-center rounded-full bg-brand-700 text-white">{% include "components/icon.html" with name="check" class="size-5" stroke="2.5" %}</span>
+      <span>{% blocktranslate with name=certificate.holder_name date=certificate.issued_at|date:"j F Y" %}Valid certificate, issued by DAARA to <strong>{{ name }}</strong> on {{ date }}.{% endblocktranslate %}</span>
+    </p>
+    <button type="button" data-print hidden class="inline-flex items-center gap-2 rounded-xl bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800">{% include "components/icon.html" with name="printer" class="size-4" %}{% translate "Print or save as PDF" %}</button>
+  </div>
+
+  <article class="certificate relative mt-8 overflow-hidden bg-white p-3 shadow-xl ring-1 ring-stone-200 print:mt-0 print:h-[210mm] print:w-[297mm] print:shadow-none print:ring-0" aria-label="{% translate 'Certificate of completion' %}">
+    <div class="relative flex aspect-[297/210] flex-col items-center justify-between border-[6px] border-double border-brand-700 px-[6%] py-[5%] text-center print:aspect-auto print:h-full">
+      <div class="pattern-dots pointer-events-none absolute inset-0 opacity-[0.06]" aria-hidden="true"></div>
+      <div class="relative text-3xl text-brand-900 sm:text-4xl">{% include "components/logo.html" with form="complete" extra="logo--static" %}</div>
+
+      <div class="relative">
+        <p class="font-display text-[clamp(1.5rem,4vw,2.75rem)] font-bold uppercase tracking-[0.12em] text-brand-900">{% translate "Certificate of completion" %}</p>
+        <p class="mt-[3%] text-[clamp(0.85rem,1.6vw,1.1rem)] text-stone-600">{% translate "This certifies that" %}</p>
+        <p class="mt-2 font-display text-[clamp(1.6rem,4.5vw,3rem)] font-bold text-ochre-700">{{ certificate.holder_name }}</p>
+        <p class="mt-2 text-[clamp(0.85rem,1.6vw,1.1rem)] text-stone-600">{% translate "has successfully completed the course" %}</p>
+        <p class="mx-auto mt-2 max-w-3xl font-display text-[clamp(1.1rem,2.6vw,1.75rem)] font-semibold leading-snug text-stone-900">{{ course.title }}</p>
+        <p class="mt-3 text-[clamp(0.75rem,1.3vw,0.95rem)] text-stone-500">
+          {{ course.get_level_display }}{% if course.duration_hours %} · {% blocktranslate count counter=course.duration_hours %}{{ counter }} hour{% plural %}{{ counter }} hours{% endblocktranslate %}{% endif %}{% if certificate.score is not None %} · {% blocktranslate with score=certificate.score %}final test: {{ score }} %{% endblocktranslate %}{% endif %}
+        </p>
+      </div>
+
+      <div class="relative grid w-full grid-cols-3 items-end gap-4 text-[clamp(0.65rem,1.1vw,0.85rem)] text-stone-600">
+        <div class="text-left">
+          <p class="font-semibold text-stone-800">{% translate "Issued on" %}</p>
+          <p>{{ certificate.issued_at|date:"j F Y" }}</p>
+        </div>
+        <div>
+          {% if instructors %}
+            <p class="border-t border-stone-300 pt-2 font-semibold text-stone-800">{% for member in instructors %}{{ member }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+            <p>{% blocktranslate count counter=instructors|length %}Instructor{% plural %}Instructors{% endblocktranslate %}</p>
+          {% endif %}
+        </div>
+        <div class="text-right">
+          <p class="font-semibold text-stone-800">{% translate "Verification" %}</p>
+          <p class="font-mono tracking-wide">{{ certificate.code }}</p>
+          <p class="break-all">{{ verify_url }}</p>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <p class="mt-6 text-center text-sm text-stone-500 print:hidden">{% blocktranslate %}Anyone can check this certificate at this address, with its code.{% endblocktranslate %} <a href="{{ course.get_absolute_url }}" class="font-medium text-brand-700 hover:underline">{% translate "See the course" %}</a></p>
+</div>
+{% endblock %}

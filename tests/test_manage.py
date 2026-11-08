@@ -32,8 +32,11 @@ def test_administrator_manages_every_content_from_the_dashboard(client, make_use
     client.force_login(make_user("admin", Role.ADMIN))
     for key, managed in manage.REGISTRY.items():
         assert client.get(list_url(key), follow=True).status_code == 200, key
-        if not managed.singleton:
-            assert client.get(add_url(key)).status_code == 200, key
+        # Les éléments d'une formation s'ajoutent depuis sa page ; un certificat est délivré,
+        # jamais ajouté à la main.
+        if managed.singleton or managed.parent or key == "certificates":
+            continue
+        assert client.get(add_url(key)).status_code == 200, key
 
 
 def test_editor_writes_the_texts_but_not_the_structure(client, make_user):

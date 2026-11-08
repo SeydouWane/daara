@@ -14,8 +14,20 @@ from django.utils.translation import gettext_lazy as _
 
 from apps.core.models import HomeFeature, Page, PartnershipStep, SiteSettings, Standard
 from apps.members.models import Axis, Grade, Institution, Member, RoleAssignment, User
+from apps.news.models import NewsItem
 from apps.projects.models import Project
 from apps.research.models import AIModel, Dataset, Publication
+from apps.training.models import (
+    Certificate,
+    Course,
+    CourseModule,
+    Enrollment,
+    Question,
+    Quiz,
+    Sequence,
+    Webinar,
+    WebinarRegistration,
+)
 
 from . import forms
 
@@ -35,10 +47,17 @@ class Managed:
     columns: tuple[Column, ...]
     search: tuple[str, ...] = ()
     formset: object = None
+    formset_prefix: str = "authors"
+    formset_template: str = "dashboard/manage/_authors.html"
     singleton: bool = False
     select_related: tuple[str, ...] = field(default=())
     prefetch_related: tuple[str, ...] = field(default=())
     ordering: tuple[str, ...] = field(default=())  # sinon, l'ordre du modèle
+    # Élément d'un autre contenu (module d'une formation…) : nom de la clé étrangère vers ce
+    # parent. Il se crée depuis la page du parent (?course=…), qui est aussi la page de retour.
+    parent: str = ""
+    # Gabarit affiché sous le formulaire : le programme d'une formation, les questions d'un test.
+    panel: str = ""
 
     @property
     def title(self):
@@ -80,6 +99,34 @@ class Managed:
 
     def edit_url(self, obj):
         return reverse("dashboard:manage_edit", args=[self.key, obj.pk])
+
+    @property
+    def parent_model(self):
+        return self.model._meta.get_field(self.parent).related_model if self.parent else None
+
+    def root(self):
+        """Contenu de premier niveau : la formation d'un module, d'une séquence, d'un test."""
+        managed = self
+        while managed.parent:
+            managed = for_model(managed.parent_model)
+        return managed
+
+    def trail(self, obj):
+        """Fil d'Ariane : la liste du contenu de premier niveau, puis chaque parent."""
+        crumbs, managed = [], self
+        parent = getattr(obj, self.parent) if self.parent else None
+        while parent is not None:
+            managed = for_model(type(parent))
+            crumbs.insert(0, (str(parent), managed.edit_url(parent)))
+            parent = getattr(parent, managed.parent) if managed.parent else None
+        return [(managed.title, managed.list_url()), *crumbs]
+
+    def return_url(self, obj):
+        """Page où revenir après un enregistrement ou une suppression."""
+        if self.parent:
+            parent = getattr(obj, self.parent)
+            return for_model(type(parent)).edit_url(parent)
+        return self.list_url()
 
 
 PRODUCTION_SEARCH = ("title", "authorships__name")
@@ -174,6 +221,123 @@ REGISTRY = {
             forms.ProjectForm,
             (Column("title"), Column("acronym"), Column("get_status_display"), Column("starts_on")),
             search=("title_fr", "title_en", "acronym"),
+        ),
+        Managed(
+            "courses",
+            Course,
+            forms.CourseForm,
+            (
+                Column("title"),
+                Column("get_level_display"),
+                Column("get_status_display"),
+                Column("updated_at"),
+            ),
+            search=("title_fr", "title_en", "summary_fr", "summary_en"),
+            panel="dashboard/manage/_course_programme.html",
+        ),
+        Managed(
+            "course-modules",
+            CourseModule,
+            forms.CourseModuleForm,
+            (Column("title"), Column("course"), Column("order")),
+            parent="course",
+        ),
+        Managed(
+            "sequences",
+            Sequence,
+            forms.SequenceForm,
+            (Column("title"), Column("module"), Column("order")),
+            parent="module",
+        ),
+        Managed(
+            "quizzes",
+            Quiz,
+            forms.QuizForm,
+            (Column("title"), Column("course")),
+            parent="course",
+            panel="dashboard/manage/_quiz_questions.html",
+        ),
+        Managed(
+            "questions",
+            Question,
+            forms.QuestionForm,
+            (Column("__str__", _("Question")), Column("quiz")),
+            parent="quiz",
+            formset=forms.choice_formset,
+            formset_prefix="choices",
+            formset_template="dashboard/manage/_choices.html",
+        ),
+        Managed(
+            "enrolments",
+            Enrollment,
+            forms.EnrollmentForm,
+            (
+                Column("user"),
+                Column("course"),
+                Column("enrolled_at"),
+                Column("progress", _("Progress (%)")),
+                Column("completed_at"),
+            ),
+            search=(
+                "user__username",
+                "user__first_name",
+                "user__last_name",
+                "course__title_fr",
+                "course__title_en",
+            ),
+            select_related=("user", "course"),
+        ),
+        Managed(
+            "certificates",
+            Certificate,
+            forms.CertificateForm,
+            (
+                Column("code"),
+                Column("holder_name"),
+                Column("course", _("Training course")),
+                Column("issued_at"),
+            ),
+            search=("code", "holder_name"),
+            select_related=("enrollment__course",),
+        ),
+        Managed(
+            "webinars",
+            Webinar,
+            forms.WebinarForm,
+            (
+                Column("title"),
+                Column("starts_at"),
+                Column("registration_count", _("Registrations")),
+                Column("get_status_display"),
+            ),
+            search=("title_fr", "title_en", "guest_speakers"),
+        ),
+        Managed(
+            "webinar-registrations",
+            WebinarRegistration,
+            forms.WebinarRegistrationForm,
+            (
+                Column("__str__", _("Name")),
+                Column("email"),
+                Column("institution"),
+                Column("webinar"),
+                Column("created_at"),
+            ),
+            search=("first_name", "last_name", "email", "institution", "webinar__title_fr"),
+            select_related=("webinar",),
+        ),
+        Managed(
+            "news",
+            NewsItem,
+            forms.NewsItemForm,
+            (
+                Column("title"),
+                Column("get_kind_display"),
+                Column("published_on"),
+                Column("deadline"),
+                Column("get_status_display"),
+            ),
+            search=("title_fr", "title_en", "summary_fr", "summary_en"),
         ),
         Managed(
             "members",

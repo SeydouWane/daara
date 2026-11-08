@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: DAARA 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-01 04:03+0000\n"
+"POT-Creation-Date: 2026-11-08 14:49+0000\n"
 "PO-Revision-Date: 2026-10-31 21:30+0000\n"
 "Last-Translator: \n"
 "Language-Team: DAARA\n"
@@ -14,19 +14,19 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: apps/core/admin.py:39 apps/dashboard/forms.py:193
+#: apps/core/admin.py:39 apps/dashboard/forms.py:218
 msgid "Home page"
 msgstr ""
 
-#: apps/core/admin.py:42 apps/dashboard/forms.py:194
+#: apps/core/admin.py:42 apps/dashboard/forms.py:219
 msgid "Call to action “Join DAARA”"
 msgstr ""
 
-#: apps/core/admin.py:44 apps/dashboard/forms.py:196
+#: apps/core/admin.py:44 apps/dashboard/forms.py:221
 msgid "Contact and social networks, in the footer"
 msgstr ""
 
-#: apps/core/admin.py:59 apps/dashboard/forms.py:209
+#: apps/core/admin.py:59 apps/dashboard/forms.py:234
 msgid "Twelve-month goals, on the About page"
 msgstr ""
 
@@ -34,14 +34,16 @@ msgstr ""
 msgid "Progress is computed from the published contents."
 msgstr ""
 
-#: apps/core/admin.py:115 apps/dashboard/forms.py:258
+#: apps/core/admin.py:115 apps/dashboard/forms.py:283
+#: apps/dashboard/forms.py:643 apps/dashboard/forms.py:818
 #: templates/dashboard/action_log.html:18
 #: templates/dashboard/translations.html:15
 msgid "Content"
 msgstr ""
 
-#: apps/core/admin.py:116 apps/dashboard/forms.py:259
-#: apps/dashboard/forms.py:485
+#: apps/core/admin.py:116 apps/dashboard/forms.py:284
+#: apps/dashboard/forms.py:510 apps/dashboard/forms.py:603
+#: apps/dashboard/forms.py:792 apps/dashboard/forms.py:820
 msgid "Cover image"
 msgstr ""
 
@@ -53,7 +55,7 @@ msgstr ""
 msgid "built-in page"
 msgstr ""
 
-#: apps/core/admin_site.py:12 apps/dashboard/navigation.py:93
+#: apps/core/admin_site.py:12 apps/dashboard/navigation.py:130
 msgid "Home page and footer"
 msgstr ""
 
@@ -61,25 +63,25 @@ msgstr ""
 msgid "Pages: About, Partners, Contact…"
 msgstr ""
 
-#: apps/core/admin_site.py:20 apps/core/navigation.py:42
-#: apps/dashboard/forms.py:336 apps/members/admin.py:224
-#: templates/core/axes.html:7 templates/projects/project_list.html:7
+#: apps/core/admin_site.py:20 apps/core/navigation.py:44
+#: apps/dashboard/forms.py:361 apps/dashboard/navigation.py:112
+#: apps/members/admin.py:224 templates/core/axes.html:7
+#: templates/projects/project_list.html:7
 #: templates/research/production_list.html:10
 #: templates/research/publication_list.html:7
 msgid "Research"
 msgstr ""
 
 #: apps/core/admin_site.py:23 apps/core/models.py:251
-#: apps/core/navigation.py:48 apps/dashboard/navigation.py:107
-#: apps/projects/apps.py:7 templates/members/profile.html:73
-#: templates/projects/project_detail.html:16
+#: apps/dashboard/navigation.py:118 apps/projects/apps.py:7
+#: templates/members/profile.html:73 templates/projects/project_detail.html:16
 #: templates/projects/project_list.html:4
 #: templates/research/production_detail.html:49
 msgid "Projects"
 msgstr ""
 
 #: apps/core/admin_site.py:24 apps/core/models.py:253
-#: apps/core/navigation.py:51 apps/dashboard/navigation.py:108
+#: apps/core/navigation.py:57 apps/dashboard/navigation.py:124
 #: apps/members/apps.py:7 templates/core/about.html:43
 #: templates/core/axes.html:28 templates/dashboard/indicators.html:25
 #: templates/members/directory.html:4 templates/members/directory.html:7
@@ -87,7 +89,7 @@ msgstr ""
 msgid "Members"
 msgstr ""
 
-#: apps/core/admin_site.py:25 apps/dashboard/views.py:132
+#: apps/core/admin_site.py:25 apps/dashboard/views.py:154
 #: templates/core/partners.html:7 templates/projects/project_detail.html:94
 msgid "Partner institutions"
 msgstr ""
@@ -96,7 +98,7 @@ msgstr ""
 msgid "Accounts and roles"
 msgstr ""
 
-#: apps/core/admin_site.py:27 apps/dashboard/navigation.py:118
+#: apps/core/admin_site.py:27 apps/dashboard/navigation.py:144
 #: templates/dashboard/action_log.html:4 templates/dashboard/action_log.html:7
 msgid "Action log"
 msgstr ""
@@ -113,7 +115,7 @@ msgstr ""
 msgid "Other"
 msgstr ""
 
-#: apps/core/apps.py:7 apps/dashboard/navigation.py:91
+#: apps/core/apps.py:7 apps/dashboard/navigation.py:128
 msgid "Public site"
 msgstr ""
 
@@ -145,12 +147,14 @@ msgstr ""
 msgid "created by"
 msgstr ""
 
-#: apps/core/models.py:38 apps/projects/models.py:17
-#: apps/research/models.py:23
+#: apps/core/models.py:38 apps/news/models.py:29 apps/projects/models.py:17
+#: apps/research/models.py:23 apps/training/models.py:32
+#: apps/training/models.py:511
 msgid "Draft"
 msgstr ""
 
-#: apps/core/models.py:39 apps/research/models.py:25
+#: apps/core/models.py:39 apps/news/models.py:31 apps/research/models.py:25
+#: apps/training/models.py:33 apps/training/models.py:512
 msgid "Published"
 msgstr ""
 
@@ -167,27 +171,33 @@ msgid "Footer, “Information” column"
 msgstr ""
 
 #: apps/core/models.py:57 apps/members/models.py:33 apps/members/models.py:107
-#: apps/members/models.py:161 apps/projects/models.py:23
-#: apps/research/models.py:29
+#: apps/members/models.py:161 apps/news/models.py:35 apps/projects/models.py:23
+#: apps/research/models.py:29 apps/training/models.py:42
+#: apps/training/models.py:516
 msgid "slug"
 msgstr ""
 
 #: apps/core/models.py:65
 msgid ""
-"Where a page you add appears once published. Built-in pages keep their "
-"place."
+"Where a page you add appears once published. Built-in pages keep their place."
 msgstr ""
 
 #: apps/core/models.py:68 apps/core/models.py:257 apps/core/models.py:301
-#: apps/projects/models.py:21 apps/research/models.py:28
+#: apps/news/models.py:34 apps/projects/models.py:21 apps/research/models.py:28
+#: apps/training/models.py:41 apps/training/models.py:140
+#: apps/training/models.py:166 apps/training/models.py:223
+#: apps/training/models.py:515
 msgid "title"
 msgstr ""
 
-#: apps/core/models.py:70 apps/projects/models.py:24
+#: apps/core/models.py:70 apps/news/models.py:36 apps/projects/models.py:24
+#: apps/training/models.py:43 apps/training/models.py:141
+#: apps/training/models.py:517
 msgid "summary"
 msgstr ""
 
-#: apps/core/models.py:70 apps/projects/models.py:24
+#: apps/core/models.py:70 apps/news/models.py:36 apps/projects/models.py:24
+#: apps/training/models.py:43 apps/training/models.py:517
 msgid "One or two sentences."
 msgstr ""
 
@@ -195,17 +205,20 @@ msgstr ""
 msgid "body"
 msgstr ""
 
-#: apps/core/models.py:72 apps/members/models.py:203
-#: apps/projects/models.py:25
+#: apps/core/models.py:72 apps/members/models.py:203 apps/news/models.py:37
+#: apps/projects/models.py:25 apps/training/models.py:44
+#: apps/training/models.py:167 apps/training/models.py:518
 msgid "Markdown."
 msgstr ""
 
-#: apps/core/models.py:73 apps/members/models.py:209
+#: apps/core/models.py:73 apps/members/models.py:209 apps/news/models.py:38
 #: apps/projects/models.py:26 apps/research/models.py:45
+#: apps/training/models.py:65 apps/training/models.py:561
 msgid "status"
 msgstr ""
 
-#: apps/core/models.py:75 apps/projects/models.py:59
+#: apps/core/models.py:75 apps/news/models.py:58 apps/projects/models.py:59
+#: apps/training/models.py:77 apps/training/models.py:563
 msgid "cover image"
 msgstr ""
 
@@ -213,11 +226,14 @@ msgstr ""
 msgid "Optional photo shown at the top of the page. Converted to WebP."
 msgstr ""
 
-#: apps/core/models.py:84 apps/projects/models.py:68
+#: apps/core/models.py:84 apps/news/models.py:67 apps/projects/models.py:68
+#: apps/training/models.py:86 apps/training/models.py:572
 msgid "image description"
 msgstr ""
 
-#: apps/core/models.py:87 apps/core/models.py:157 apps/projects/models.py:71
+#: apps/core/models.py:87 apps/core/models.py:157 apps/news/models.py:70
+#: apps/projects/models.py:71 apps/training/models.py:89
+#: apps/training/models.py:575
 msgid "Describe the photo for people who cannot see it."
 msgstr ""
 
@@ -368,7 +384,8 @@ msgid "Globe"
 msgstr ""
 
 #: apps/core/models.py:231 apps/members/models.py:108
-#: apps/members/models.py:136
+#: apps/members/models.py:136 apps/training/models.py:142
+#: apps/training/models.py:177 apps/training/models.py:321
 msgid "order"
 msgstr ""
 
@@ -376,8 +393,8 @@ msgstr ""
 msgid "visible"
 msgstr ""
 
-#: apps/core/models.py:248 apps/core/navigation.py:45 apps/core/views.py:32
-#: apps/core/views.py:108 apps/dashboard/navigation.py:104
+#: apps/core/models.py:248 apps/core/navigation.py:47 apps/core/views.py:32
+#: apps/core/views.py:108 apps/dashboard/navigation.py:115
 #: templates/core/home.html:119 templates/members/profile.html:50
 #: templates/research/publication_detail.html:14
 #: templates/research/publication_list.html:4
@@ -385,14 +402,14 @@ msgstr ""
 msgid "Publications"
 msgstr ""
 
-#: apps/core/models.py:249 apps/core/navigation.py:46 apps/core/views.py:33
-#: apps/dashboard/navigation.py:105 apps/research/views.py:115
+#: apps/core/models.py:249 apps/core/navigation.py:48 apps/core/views.py:33
+#: apps/dashboard/navigation.py:116 apps/research/views.py:115
 #: templates/research/dataset_detail.html:10
 msgid "Datasets"
 msgstr ""
 
-#: apps/core/models.py:250 apps/core/navigation.py:47 apps/core/views.py:34
-#: apps/dashboard/navigation.py:106 apps/research/views.py:141
+#: apps/core/models.py:250 apps/core/navigation.py:49 apps/core/views.py:34
+#: apps/dashboard/navigation.py:117 apps/research/views.py:141
 #: templates/research/model_detail.html:6
 msgid "Models and code"
 msgstr ""
@@ -401,8 +418,8 @@ msgstr ""
 msgid "Training"
 msgstr ""
 
-#: apps/core/models.py:254 apps/core/navigation.py:44 apps/core/views.py:114
-#: apps/dashboard/navigation.py:103 apps/dashboard/views.py:133
+#: apps/core/models.py:254 apps/core/navigation.py:46 apps/core/views.py:114
+#: apps/dashboard/navigation.py:114 apps/dashboard/views.py:155
 #: templates/core/about.html:22 templates/core/axes.html:4
 #: templates/core/axes.html:8 templates/core/home.html:93
 #: templates/members/profile.html:84
@@ -417,7 +434,7 @@ msgstr ""
 msgid "text"
 msgstr ""
 
-#: apps/core/models.py:260
+#: apps/core/models.py:260 apps/news/models.py:44
 msgid "link"
 msgstr ""
 
@@ -433,14 +450,14 @@ msgstr ""
 msgid "home page cards"
 msgstr ""
 
-#: apps/core/models.py:285 apps/members/models.py:31
-#: apps/members/models.py:105 apps/members/models.py:134
-#: apps/research/models.py:91
+#: apps/core/models.py:285 apps/members/models.py:31 apps/members/models.py:105
+#: apps/members/models.py:134 apps/research/models.py:91
 msgid "name"
 msgstr ""
 
 #: apps/core/models.py:286 apps/members/models.py:106
-#: apps/projects/models.py:25
+#: apps/projects/models.py:25 apps/training/models.py:44
+#: apps/training/models.py:518
 msgid "description"
 msgstr ""
 
@@ -460,49 +477,63 @@ msgstr ""
 msgid "partnership steps (Partners page)"
 msgstr ""
 
-#: apps/core/navigation.py:33 apps/core/urls.py:15 apps/core/views.py:81
+#: apps/core/navigation.py:35 apps/core/urls.py:15 apps/core/views.py:81
 #: apps/core/views.py:90 apps/core/views.py:148
 msgid "About"
 msgstr ""
 
-#: apps/core/navigation.py:35
+#: apps/core/navigation.py:37
 msgid "Mission and axes"
 msgstr ""
 
-#: apps/core/navigation.py:36
+#: apps/core/navigation.py:38
 msgid "Governance"
 msgstr ""
 
-#: apps/core/navigation.py:37 templates/core/partners.html:6
+#: apps/core/navigation.py:39 templates/core/partners.html:6
 msgid "Partners"
 msgstr ""
 
-#: apps/core/navigation.py:53
+#: apps/core/navigation.py:54 apps/core/navigation.py:55
+msgid "Ongoing projects"
+msgstr ""
+
+#: apps/core/navigation.py:59 apps/dashboard/navigation.py:100
+#: templates/news/news_list.html:7 templates/training/course_list.html:7
+#: templates/training/webinar_list.html:7
 msgid "Training and news"
 msgstr ""
 
-#: apps/core/navigation.py:55
+#: apps/core/navigation.py:61 apps/dashboard/navigation.py:102
+#: templates/training/_learning_header.html:7
+#: templates/training/course_detail.html:16
+#: templates/training/course_list.html:4 templates/training/course_list.html:8
 msgid "Training courses"
 msgstr ""
 
-#: apps/core/navigation.py:56
+#: apps/core/navigation.py:62 apps/dashboard/navigation.py:105
+#: templates/training/webinar_detail.html:16
+#: templates/training/webinar_list.html:4
+#: templates/training/webinar_list.html:8
 msgid "Webinars"
 msgstr ""
 
-#: apps/core/navigation.py:57
+#: apps/core/navigation.py:63 apps/dashboard/navigation.py:107
+#: templates/news/news_detail.html:16 templates/news/news_list.html:4
+#: templates/news/news_list.html:8
 msgid "News and calls"
 msgstr ""
 
-#: apps/core/navigation.py:60 apps/core/navigation.py:66
+#: apps/core/navigation.py:66 apps/core/navigation.py:72
 #: templates/components/footer.html:31
 msgid "Contact"
 msgstr ""
 
-#: apps/core/navigation.py:64
+#: apps/core/navigation.py:70
 msgid "Legal notice"
 msgstr ""
 
-#: apps/core/navigation.py:65
+#: apps/core/navigation.py:71
 msgid "Privacy policy"
 msgstr ""
 
@@ -511,7 +542,7 @@ msgstr ""
 msgid "%(kind)s “%(name)s”"
 msgstr ""
 
-#: apps/core/views.py:36 apps/core/views.py:107 apps/dashboard/views.py:130
+#: apps/core/views.py:36 apps/core/views.py:107 apps/dashboard/views.py:152
 msgid "Active members"
 msgstr ""
 
@@ -539,249 +570,332 @@ msgstr ""
 msgid "Dashboard"
 msgstr ""
 
-#: apps/dashboard/forms.py:172
+#: apps/dashboard/forms.py:197
 msgid "The web address does not change once created."
 msgstr ""
 
-#: apps/dashboard/forms.py:175
+#: apps/dashboard/forms.py:200
 msgid "Web address. Built from the name if left empty."
 msgstr ""
 
-#: apps/dashboard/forms.py:277
+#: apps/dashboard/forms.py:302
 msgid "Built-in page: its place in the menus is fixed."
 msgstr ""
 
-#: apps/dashboard/forms.py:294 apps/members/admin.py:88
+#: apps/dashboard/forms.py:319 apps/members/admin.py:88
 msgid "Location and identifiers"
 msgstr ""
 
-#: apps/dashboard/forms.py:320 apps/members/admin.py:210
+#: apps/dashboard/forms.py:345 apps/members/admin.py:210
 msgid "Identity"
 msgstr ""
 
-#: apps/dashboard/forms.py:333 apps/members/admin.py:222
+#: apps/dashboard/forms.py:358 apps/members/admin.py:222
 msgid "Photo"
 msgstr ""
 
-#: apps/dashboard/forms.py:334 apps/members/admin.py:223
+#: apps/dashboard/forms.py:359 apps/members/admin.py:223
 #: templates/members/profile.html:38
 msgid "Biography"
 msgstr ""
 
-#: apps/dashboard/forms.py:339 apps/members/admin.py:226
+#: apps/dashboard/forms.py:364 apps/members/admin.py:226
 msgid "Other profiles"
 msgstr ""
 
-#: apps/dashboard/forms.py:350 apps/members/admin.py:149
+#: apps/dashboard/forms.py:375 apps/members/admin.py:149
+#: apps/training/models.py:641
 msgid "first name"
 msgstr ""
 
-#: apps/dashboard/forms.py:351 apps/members/admin.py:150
+#: apps/dashboard/forms.py:376 apps/members/admin.py:150
+#: apps/training/models.py:642
 msgid "last name"
 msgstr ""
 
-#: apps/dashboard/forms.py:353
+#: apps/dashboard/forms.py:378
 msgid "Existing account"
 msgstr ""
 
-#: apps/dashboard/forms.py:356 apps/members/admin.py:155
+#: apps/dashboard/forms.py:381 apps/members/admin.py:155
 msgid "Leave empty to open a new account for this member."
 msgstr ""
 
-#: apps/dashboard/forms.py:359
+#: apps/dashboard/forms.py:384
 msgid "Main institution"
 msgstr ""
 
-#: apps/dashboard/forms.py:362
+#: apps/dashboard/forms.py:387
 msgid "Other institutions"
 msgstr ""
 
-#: apps/dashboard/forms.py:426 apps/research/admin.py:39
+#: apps/dashboard/forms.py:451 apps/research/admin.py:39
 msgid "Publication details"
 msgstr ""
 
-#: apps/dashboard/forms.py:427 apps/research/admin.py:42
+#: apps/dashboard/forms.py:452 apps/research/admin.py:42
 #: templates/research/publication_detail.html:33
 msgid "Abstract"
 msgstr ""
 
-#: apps/dashboard/forms.py:428 apps/dashboard/forms.py:444
+#: apps/dashboard/forms.py:453 apps/dashboard/forms.py:469
 #: apps/research/admin.py:44
 msgid "Access and identifiers"
 msgstr ""
 
-#: apps/dashboard/forms.py:442 apps/dashboard/forms.py:461
-#: apps/dashboard/forms.py:481 templates/research/production_detail.html:36
+#: apps/dashboard/forms.py:467 apps/dashboard/forms.py:486
+#: apps/dashboard/forms.py:506 apps/dashboard/forms.py:789
+#: templates/research/production_detail.html:36
 msgid "Description"
 msgstr ""
 
-#: apps/dashboard/forms.py:447
+#: apps/dashboard/forms.py:472
 msgid "Contents"
 msgstr ""
 
-#: apps/dashboard/forms.py:463
+#: apps/dashboard/forms.py:488
 msgid "Links and identifiers"
 msgstr ""
 
-#: apps/dashboard/forms.py:466 templates/research/model_detail.html:17
+#: apps/dashboard/forms.py:491 templates/research/model_detail.html:17
 msgid "Training datasets"
 msgstr ""
 
-#: apps/dashboard/forms.py:482
+#: apps/dashboard/forms.py:507
 msgid "Team and partners"
 msgstr ""
 
-#: apps/dashboard/forms.py:483
+#: apps/dashboard/forms.py:508
 msgid "Dates and links"
 msgstr ""
 
-#: apps/dashboard/forms.py:484 apps/research/apps.py:7
+#: apps/dashboard/forms.py:509 apps/research/apps.py:7
 #: templates/projects/project_detail.html:68
 msgid "Research outputs"
 msgstr ""
 
-#: apps/dashboard/forms.py:515
+#: apps/dashboard/forms.py:540
 msgid "New password"
 msgstr ""
 
-#: apps/dashboard/forms.py:519
+#: apps/dashboard/forms.py:544
 msgid "Leave empty to keep the current password."
 msgstr ""
 
-#: apps/dashboard/manage.py:184 apps/dashboard/manage.py:213
-#: templates/dashboard/manage/form.html:44
-#: templates/dashboard/manage/form.html:53 templates/members/directory.html:18
-#: templates/members/directory.html:27
+#: apps/dashboard/forms.py:600
+msgid "Presentation"
+msgstr ""
+
+#: apps/dashboard/forms.py:601
+msgid "Organisation"
+msgstr ""
+
+#: apps/dashboard/forms.py:602
+msgid "Enrolment and certificate"
+msgstr ""
+
+#: apps/dashboard/forms.py:644
+msgid "Video and resource"
+msgstr ""
+
+#: apps/dashboard/forms.py:663
+msgid "Place in the course"
+msgstr ""
+
+#: apps/dashboard/forms.py:664
+msgid "Rules"
+msgstr ""
+
+#: apps/dashboard/forms.py:735
+msgid "A question needs at least two answers."
+msgstr ""
+
+#: apps/dashboard/forms.py:737
+msgid "Tick at least one correct answer."
+msgstr ""
+
+#: apps/dashboard/forms.py:741
+msgid ""
+"This question has one correct answer only: tick a single answer, or choose "
+"“Several correct answers”."
+msgstr ""
+
+#: apps/dashboard/forms.py:786
+msgid "Date and speakers"
+msgstr ""
+
+#: apps/dashboard/forms.py:790
+msgid "Participation"
+msgstr ""
+
+#: apps/dashboard/forms.py:791
+msgid "After the webinar"
+msgstr ""
+
+#: apps/dashboard/forms.py:819
+msgid "Deadline and link"
+msgstr ""
+
+#: apps/dashboard/manage.py:264
+msgid "Question"
+msgstr ""
+
+#: apps/dashboard/manage.py:278
+msgid "Progress (%)"
+msgstr ""
+
+#: apps/dashboard/manage.py:297
+msgid "Training course"
+msgstr ""
+
+#: apps/dashboard/manage.py:310
+msgid "Registrations"
+msgstr ""
+
+#: apps/dashboard/manage.py:320 apps/dashboard/manage.py:348
+#: apps/dashboard/manage.py:377 templates/dashboard/manage/_authors.html:13
+#: templates/dashboard/manage/_authors.html:22
+#: templates/members/directory.html:18 templates/members/directory.html:27
 msgid "Name"
 msgstr ""
 
-#: apps/dashboard/manage.py:186 templates/dashboard/indicators.html:24
+#: apps/dashboard/manage.py:350 templates/dashboard/indicators.html:24
 #: templates/members/directory.html:21
 msgid "Institution"
 msgstr ""
 
-#: apps/dashboard/navigation.py:80 templates/admin/base_site.html:25
+#: apps/dashboard/navigation.py:83 templates/admin/base_site.html:25
 #: templates/components/account_links.html:3 templates/dashboard/home.html:4
+#: templates/dashboard/my_courses.html:9
 msgid "My space"
 msgstr ""
 
-#: apps/dashboard/navigation.py:82
+#: apps/dashboard/navigation.py:85
 msgid "Overview"
 msgstr ""
 
-#: apps/dashboard/navigation.py:83 templates/dashboard/profile.html:4
+#: apps/dashboard/navigation.py:86 templates/dashboard/profile.html:4
 #: templates/dashboard/profile.html:7
 msgid "My profile"
 msgstr ""
 
-#: apps/dashboard/navigation.py:86
-msgid "Review"
+#: apps/dashboard/navigation.py:87 templates/dashboard/my_courses.html:4
+#: templates/dashboard/my_courses.html:10
+msgid "My courses"
 msgstr ""
 
-#: apps/dashboard/navigation.py:86 templates/dashboard/validation.html:4
+#: apps/dashboard/navigation.py:91
+msgid "Follow-up"
+msgstr ""
+
+#: apps/dashboard/navigation.py:93 templates/dashboard/validation.html:4
 #: templates/dashboard/validation.html:7
 msgid "Validation queue"
 msgstr ""
 
-#: apps/dashboard/navigation.py:87
-msgid "Editorial"
-msgstr ""
-
-#: apps/dashboard/navigation.py:87 templates/dashboard/translations.html:4
+#: apps/dashboard/navigation.py:94 templates/dashboard/translations.html:4
 #: templates/dashboard/translations.html:7
 msgid "Translations"
 msgstr ""
 
-#: apps/dashboard/navigation.py:88
-msgid "Monitoring"
-msgstr ""
-
-#: apps/dashboard/navigation.py:88 templates/dashboard/indicators.html:4
+#: apps/dashboard/navigation.py:95 templates/dashboard/indicators.html:4
 #: templates/dashboard/indicators.html:7
 msgid "Indicators"
 msgstr ""
 
-#: apps/dashboard/navigation.py:94
-msgid "Home page cards"
+#: apps/dashboard/navigation.py:103
+msgid "Enrolments"
 msgstr ""
 
-#: apps/dashboard/navigation.py:95
-msgid "Pages"
+#: apps/dashboard/navigation.py:104
+msgid "Certificates"
 msgstr ""
 
-#: apps/dashboard/navigation.py:96
-msgid "Open standards"
+#: apps/dashboard/navigation.py:106
+msgid "Webinar registrations"
 msgstr ""
 
-#: apps/dashboard/navigation.py:97
-msgid "Partnership steps"
+#: apps/dashboard/navigation.py:123
+msgid "Members and partners"
 msgstr ""
 
-#: apps/dashboard/navigation.py:101
-msgid "Catalogue"
-msgstr ""
-
-#: apps/dashboard/navigation.py:109 templates/members/profile.html:94
+#: apps/dashboard/navigation.py:124 templates/members/profile.html:94
 msgid "Institutions"
 msgstr ""
 
-#: apps/dashboard/navigation.py:113
+#: apps/dashboard/navigation.py:131
+msgid "Home page cards"
+msgstr ""
+
+#: apps/dashboard/navigation.py:132
+msgid "Pages"
+msgstr ""
+
+#: apps/dashboard/navigation.py:133
+msgid "Open standards"
+msgstr ""
+
+#: apps/dashboard/navigation.py:134
+msgid "Partnership steps"
+msgstr ""
+
+#: apps/dashboard/navigation.py:139
 msgid "Administration"
 msgstr ""
 
-#: apps/dashboard/navigation.py:115
+#: apps/dashboard/navigation.py:141
 msgid "Accounts"
 msgstr ""
 
-#: apps/dashboard/navigation.py:116
+#: apps/dashboard/navigation.py:142
 msgid "Roles"
 msgstr ""
 
-#: apps/dashboard/navigation.py:117
+#: apps/dashboard/navigation.py:143
 msgid "Grades"
 msgstr ""
 
-#: apps/dashboard/views.py:61
+#: apps/dashboard/views.py:83
 msgid "Your profile has been saved."
 msgstr ""
 
-#: apps/dashboard/views.py:89
+#: apps/dashboard/views.py:111
 msgid "Member biography"
 msgstr ""
 
-#: apps/dashboard/views.py:90
+#: apps/dashboard/views.py:112
 msgid "Axis description"
 msgstr ""
 
-#: apps/dashboard/views.py:91
+#: apps/dashboard/views.py:113
 msgid "Project description"
 msgstr ""
 
-#: apps/dashboard/views.py:92
+#: apps/dashboard/views.py:114
 msgid "Editorial page"
 msgstr ""
 
-#: apps/dashboard/views.py:131 apps/members/models.py:153
+#: apps/dashboard/views.py:153 apps/members/models.py:153
 #: templates/members/_directory_results.html:14
 #: templates/members/profile.html:28
 msgid "Alumni"
 msgstr ""
 
-#: apps/dashboard/views.py:244
+#: apps/dashboard/views.py:312
 #, python-format
 msgid "“%(object)s” has been saved."
 msgstr ""
 
-#: apps/dashboard/views.py:267
+#: apps/dashboard/views.py:341
 msgid "You cannot delete your own account."
 msgstr ""
 
-#: apps/dashboard/views.py:276
+#: apps/dashboard/views.py:350
 #, python-format
 msgid "“%(object)s” is still used elsewhere and cannot be deleted."
 msgstr ""
 
-#: apps/dashboard/views.py:280
+#: apps/dashboard/views.py:354
 #, python-format
 msgid "“%(object)s” has been deleted."
 msgstr ""
@@ -827,7 +941,7 @@ msgid "photo"
 msgstr ""
 
 #: apps/members/admin.py:257 apps/members/models.py:65
-#: apps/members/models.py:288
+#: apps/members/models.py:288 apps/training/models.py:644
 msgid "institution"
 msgstr ""
 
@@ -869,8 +983,8 @@ msgstr ""
 
 #: apps/members/models.py:54
 msgid ""
-"Official file supplied by the institution, PNG or JPEG with a transparent or"
-" white background. Converted to WebP automatically."
+"Official file supplied by the institution, PNG or JPEG with a transparent or "
+"white background. Converted to WebP automatically."
 msgstr ""
 
 #: apps/members/models.py:66 apps/members/models.py:167
@@ -909,8 +1023,9 @@ msgstr ""
 msgid "Climate and environment"
 msgstr ""
 
-#: apps/members/models.py:113 apps/members/models.py:349
+#: apps/members/models.py:113 apps/members/models.py:349 apps/news/models.py:51
 #: apps/projects/models.py:29 apps/research/models.py:37
+#: apps/training/models.py:56 apps/training/models.py:526
 msgid "research axis"
 msgstr ""
 
@@ -934,7 +1049,8 @@ msgstr ""
 msgid "Active"
 msgstr ""
 
-#: apps/members/models.py:157
+#: apps/members/models.py:157 apps/training/models.py:360
+#: apps/training/models.py:635
 msgid "account"
 msgstr ""
 
@@ -1113,6 +1229,68 @@ msgstr ""
 msgid "News"
 msgstr ""
 
+#: apps/news/models.py:20
+msgid "News item"
+msgstr ""
+
+#: apps/news/models.py:21
+msgid "Event"
+msgstr ""
+
+#: apps/news/models.py:22
+msgid "Call for applications"
+msgstr ""
+
+#: apps/news/models.py:23
+msgid "Call for papers"
+msgstr ""
+
+#: apps/news/models.py:24
+msgid "Call for projects"
+msgstr ""
+
+#: apps/news/models.py:30 apps/research/models.py:24
+msgid "Pending review"
+msgstr ""
+
+#: apps/news/models.py:33 apps/research/models.py:128
+#: apps/research/models.py:239 apps/training/models.py:315
+msgid "type"
+msgstr ""
+
+#: apps/news/models.py:37 apps/training/models.py:167
+msgid "content"
+msgstr ""
+
+#: apps/news/models.py:39
+msgid "publication date"
+msgstr ""
+
+#: apps/news/models.py:41
+msgid "deadline"
+msgstr ""
+
+#: apps/news/models.py:41
+msgid "Calls: last day to apply."
+msgstr ""
+
+#: apps/news/models.py:47
+msgid "Full call text, application form or event page."
+msgstr ""
+
+#: apps/news/models.py:64 apps/projects/models.py:65 apps/training/models.py:83
+#: apps/training/models.py:569
+msgid "Optional photo. Converted to WebP."
+msgstr ""
+
+#: apps/news/models.py:79
+msgid "news item or call"
+msgstr ""
+
+#: apps/news/models.py:80
+msgid "news and calls"
+msgstr ""
+
 #: apps/projects/models.py:18
 msgid "Ongoing"
 msgstr ""
@@ -1153,10 +1331,6 @@ msgstr ""
 msgid "research outputs"
 msgstr ""
 
-#: apps/projects/models.py:65
-msgid "Optional photo. Converted to WebP."
-msgstr ""
-
 #: apps/projects/models.py:80
 msgid "project"
 msgstr ""
@@ -1195,15 +1369,11 @@ msgstr ""
 msgid "Data set"
 msgstr ""
 
-#: apps/research/models.py:24
-msgid "Pending review"
-msgstr ""
-
-#: apps/research/models.py:26
+#: apps/research/models.py:26 apps/training/models.py:34
 msgid "Archived"
 msgstr ""
 
-#: apps/research/models.py:31
+#: apps/research/models.py:31 apps/training/models.py:522
 msgid "language"
 msgstr ""
 
@@ -1267,12 +1437,8 @@ msgstr ""
 msgid "Technical report"
 msgstr ""
 
-#: apps/research/models.py:128 apps/research/models.py:239
-msgid "type"
-msgstr ""
-
 #: apps/research/models.py:130 apps/research/models.py:179
-#: apps/research/models.py:258
+#: apps/research/models.py:258 apps/training/models.py:556
 msgid "DOI"
 msgstr ""
 
@@ -1488,6 +1654,441 @@ msgstr ""
 msgid "No model or code matches these filters."
 msgstr ""
 
+#: apps/training/forms.py:27
+msgid "Answer this question."
+msgstr ""
+
+#: apps/training/forms.py:42
+msgid ""
+"I agree that DAARA keeps these details to send me the connection link and "
+"news of this webinar."
+msgstr ""
+
+#: apps/training/forms.py:70
+msgid "This address is already registered for this webinar."
+msgstr ""
+
+#: apps/training/models.py:37
+msgid "Beginner"
+msgstr ""
+
+#: apps/training/models.py:38
+msgid "Intermediate"
+msgstr ""
+
+#: apps/training/models.py:39
+msgid "Advanced"
+msgstr ""
+
+#: apps/training/models.py:46
+msgid "learning objectives"
+msgstr ""
+
+#: apps/training/models.py:46
+msgid "One objective per line."
+msgstr ""
+
+#: apps/training/models.py:48
+msgid "prerequisites"
+msgstr ""
+
+#: apps/training/models.py:49
+msgid "level"
+msgstr ""
+
+#: apps/training/models.py:51
+msgid "teaching language"
+msgstr ""
+
+#: apps/training/models.py:51
+msgid "E.g. fr, en."
+msgstr ""
+
+#: apps/training/models.py:53
+msgid "duration (hours)"
+msgstr ""
+
+#: apps/training/models.py:63
+msgid "instructors"
+msgstr ""
+
+#: apps/training/models.py:67
+msgid "open for enrolment"
+msgstr ""
+
+#: apps/training/models.py:69
+msgid "Untick to close enrolment; enrolled learners keep their access."
+msgstr ""
+
+#: apps/training/models.py:72
+msgid "certificate on completion"
+msgstr ""
+
+#: apps/training/models.py:74
+msgid "Issued when every sequence has been viewed and every test passed."
+msgstr ""
+
+#: apps/training/models.py:98 apps/training/models.py:138
+#: apps/training/models.py:203 apps/training/models.py:366
+msgid "training course"
+msgstr ""
+
+#: apps/training/models.py:99
+msgid "training courses"
+msgstr ""
+
+#: apps/training/models.py:146 apps/training/models.py:164
+#: apps/training/models.py:207
+msgid "module"
+msgstr ""
+
+#: apps/training/models.py:147
+msgid "modules"
+msgstr ""
+
+#: apps/training/models.py:169
+msgid "video"
+msgstr ""
+
+#: apps/training/models.py:169
+msgid "YouTube, PeerTube or Zenodo link."
+msgstr ""
+
+#: apps/training/models.py:172
+msgid "resource"
+msgstr ""
+
+#: apps/training/models.py:172
+msgid "Slides, notebook, dataset or reading."
+msgstr ""
+
+#: apps/training/models.py:175 apps/training/models.py:520
+msgid "duration (minutes)"
+msgstr ""
+
+#: apps/training/models.py:181 apps/training/models.py:216
+msgid "sequence"
+msgstr ""
+
+#: apps/training/models.py:182
+msgid "sequences"
+msgstr ""
+
+#: apps/training/models.py:195
+msgid "This place already has a test: edit that one instead."
+msgstr ""
+
+#: apps/training/models.py:212
+msgid "For a test at the end of a module."
+msgstr ""
+
+#: apps/training/models.py:221
+msgid ""
+"For a test at the end of a sequence. Leave both empty for the final test."
+msgstr ""
+
+#: apps/training/models.py:224
+msgid "instructions"
+msgstr ""
+
+#: apps/training/models.py:226
+msgid "pass mark (%)"
+msgstr ""
+
+#: apps/training/models.py:229
+msgid "Minimum score to pass, in percent."
+msgstr ""
+
+#: apps/training/models.py:232
+msgid "maximum attempts"
+msgstr ""
+
+#: apps/training/models.py:236
+msgid "Leave empty for unlimited attempts."
+msgstr ""
+
+#: apps/training/models.py:241 apps/training/models.py:312
+#: apps/training/models.py:439
+msgid "test"
+msgstr ""
+
+#: apps/training/models.py:242
+msgid "tests"
+msgstr ""
+
+#: apps/training/models.py:247
+msgid "Choose a module or a sequence, not both."
+msgstr ""
+
+#: apps/training/models.py:281
+#, python-format
+msgid "Sequence test: %(name)s"
+msgstr ""
+
+#: apps/training/models.py:283
+#, python-format
+msgid "Module test: %(name)s"
+msgstr ""
+
+#: apps/training/models.py:284
+#: templates/dashboard/manage/_course_programme.html:67
+#: templates/training/sequence_detail.html:35
+msgid "Final test"
+msgstr ""
+
+#: apps/training/models.py:288
+msgid "This module belongs to another course."
+msgstr ""
+
+#: apps/training/models.py:290
+msgid "This sequence belongs to another course."
+msgstr ""
+
+#: apps/training/models.py:308
+msgid "One correct answer"
+msgstr ""
+
+#: apps/training/models.py:309
+msgid "Several correct answers"
+msgstr ""
+
+#: apps/training/models.py:314 apps/training/models.py:325
+#: apps/training/models.py:341
+msgid "question"
+msgstr ""
+
+#: apps/training/models.py:317
+msgid "explanation"
+msgstr ""
+
+#: apps/training/models.py:319
+msgid ""
+"Shown with the correction, once the test is passed or the attempts used up."
+msgstr ""
+
+#: apps/training/models.py:326
+msgid "questions"
+msgstr ""
+
+#: apps/training/models.py:343 apps/training/models.py:348
+msgid "answer"
+msgstr ""
+
+#: apps/training/models.py:344
+msgid "correct answer"
+msgstr ""
+
+#: apps/training/models.py:349 apps/training/models.py:441
+msgid "answers"
+msgstr ""
+
+#: apps/training/models.py:370
+msgid "enrolled on"
+msgstr ""
+
+#: apps/training/models.py:371
+msgid "completed on"
+msgstr ""
+
+#: apps/training/models.py:373
+msgid "sequences viewed"
+msgstr ""
+
+#: apps/training/models.py:378 apps/training/models.py:436
+#: apps/training/models.py:475
+msgid "enrolment"
+msgstr ""
+
+#: apps/training/models.py:379
+msgid "enrolments"
+msgstr ""
+
+#: apps/training/models.py:442
+msgid "score (%)"
+msgstr ""
+
+#: apps/training/models.py:443 templates/training/quiz.html:62
+msgid "passed"
+msgstr ""
+
+#: apps/training/models.py:444
+msgid "submitted on"
+msgstr ""
+
+#: apps/training/models.py:448
+msgid "attempt"
+msgstr ""
+
+#: apps/training/models.py:449
+msgid "attempts"
+msgstr ""
+
+#: apps/training/models.py:479
+msgid "verification code"
+msgstr ""
+
+#: apps/training/models.py:481
+msgid "holder's name"
+msgstr ""
+
+#: apps/training/models.py:481
+msgid "As printed on the certificate."
+msgstr ""
+
+#: apps/training/models.py:483
+msgid "final test score (%)"
+msgstr ""
+
+#: apps/training/models.py:484
+msgid "issued on"
+msgstr ""
+
+#: apps/training/models.py:488
+msgid "certificate"
+msgstr ""
+
+#: apps/training/models.py:489
+msgid "certificates"
+msgstr ""
+
+#: apps/training/models.py:513 templates/components/webinar_card.html:11
+#: templates/training/webinar_detail.html:20
+msgid "Cancelled"
+msgstr ""
+
+#: apps/training/models.py:519
+msgid "date and time"
+msgstr ""
+
+#: apps/training/models.py:519
+msgid "Dakar time (GMT)."
+msgstr ""
+
+#: apps/training/models.py:522
+msgid "Language of the talk, e.g. fr."
+msgstr ""
+
+#: apps/training/models.py:533
+msgid "speakers"
+msgstr ""
+
+#: apps/training/models.py:536
+msgid "guest speakers"
+msgstr ""
+
+#: apps/training/models.py:539
+msgid "Speakers from outside DAARA, separated by commas."
+msgstr ""
+
+#: apps/training/models.py:541
+msgid "registration required"
+msgstr ""
+
+#: apps/training/models.py:543
+msgid "capacity"
+msgstr ""
+
+#: apps/training/models.py:543
+msgid "Leave empty for no limit."
+msgstr ""
+
+#: apps/training/models.py:546
+msgid "connection link"
+msgstr ""
+
+#: apps/training/models.py:549
+msgid ""
+"Video-conference link. Shown to registered participants, or to everyone when "
+"registration is not required."
+msgstr ""
+
+#: apps/training/models.py:553
+msgid "recording"
+msgstr ""
+
+#: apps/training/models.py:554
+msgid "slides"
+msgstr ""
+
+#: apps/training/models.py:559
+msgid "DOI of the recording, e.g. 10.5281/zenodo.123."
+msgstr ""
+
+#: apps/training/models.py:584 apps/training/models.py:631
+msgid "webinar"
+msgstr ""
+
+#: apps/training/models.py:585
+msgid "webinars"
+msgstr ""
+
+#: apps/training/models.py:643
+msgid "email address"
+msgstr ""
+
+#: apps/training/models.py:645
+msgid "registered on"
+msgstr ""
+
+#: apps/training/models.py:649
+msgid "webinar registration"
+msgstr ""
+
+#: apps/training/models.py:650
+msgid "webinar registrations"
+msgstr ""
+
+#: apps/training/views.py:54
+msgid "Congratulations! Your certificate has been issued."
+msgstr ""
+
+#: apps/training/views.py:147
+msgid "Enrolment in this course is closed."
+msgstr ""
+
+#: apps/training/views.py:150
+msgid "You are enrolled. Enjoy the course!"
+msgstr ""
+
+#: apps/training/views.py:168
+msgid "Enrol in the course to follow its sequences and take its tests."
+msgstr ""
+
+#: apps/training/views.py:240
+msgid "This test has no questions yet."
+msgstr ""
+
+#: apps/training/views.py:242
+msgid "Preview: enrol in the course to take this test."
+msgstr ""
+
+#: apps/training/views.py:244
+msgid "You have passed this test."
+msgstr ""
+
+#: apps/training/views.py:246
+msgid ""
+"The final test opens once you have passed every other test of the course."
+msgstr ""
+
+#: apps/training/views.py:248
+msgid "You have used all your attempts for this test."
+msgstr ""
+
+#: apps/training/views.py:421
+#, python-format
+msgid "Registration confirmed: %(title)s"
+msgstr ""
+
+#: apps/training/views.py:464
+msgid "Registration for this webinar is closed."
+msgstr ""
+
+#: apps/training/views.py:480
+#, python-format
+msgid "You are registered. A confirmation has been sent to %(email)s."
+msgstr ""
+
 #: templates/admin/base_site.html:18
 msgid "administration"
 msgstr ""
@@ -1518,6 +2119,27 @@ msgstr ""
 msgid "Edit on this page:"
 msgstr ""
 
+#: templates/components/course_card.html:14
+#: templates/dashboard/my_courses.html:29 templates/training/certificate.html:4
+msgid "Certificate"
+msgstr ""
+
+#: templates/components/course_card.html:21
+#, python-format
+msgid "%(counter)s module"
+msgid_plural "%(counter)s modules"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/components/course_card.html:22
+#: templates/training/certificate.html:33
+#: templates/training/course_detail.html:129
+#, python-format
+msgid "%(counter)s hour"
+msgid_plural "%(counter)s hours"
+msgstr[0] ""
+msgstr[1] ""
+
 #: templates/components/dataset_item.html:6
 #: templates/research/dataset_detail.html:13
 msgid "Dataset"
@@ -1531,9 +2153,8 @@ msgstr ""
 
 #: templates/components/footer.html:7
 msgid ""
-"Editorial content licensed under <a "
-"href=\"https://creativecommons.org/licenses/by/4.0/\" class=\"underline "
-"underline-offset-4\">CC BY 4.0</a>."
+"Editorial content licensed under <a href=\"https://creativecommons.org/"
+"licenses/by/4.0/\" class=\"underline underline-offset-4\">CC BY 4.0</a>."
 msgstr ""
 
 #: templates/components/footer.html:9 templates/components/footer.html:10
@@ -1553,15 +2174,15 @@ msgstr ""
 msgid "DAARA on the web"
 msgstr ""
 
-#: templates/components/header.html:9
+#: templates/components/header.html:10
 msgid "DAARA home page"
 msgstr ""
 
-#: templates/components/header.html:13 templates/components/header.html:48
+#: templates/components/header.html:14 templates/components/header.html:49
 msgid "Main menu"
 msgstr ""
 
-#: templates/components/header.html:46
+#: templates/components/header.html:47
 msgid "Menu"
 msgstr ""
 
@@ -1577,23 +2198,36 @@ msgstr ""
 msgid "Demo"
 msgstr ""
 
-#: templates/components/nav_link.html:3 templates/core/home.html:77
+#: templates/components/nav_link.html:5 templates/core/home.html:77
 msgid "soon"
 msgstr ""
 
+#: templates/components/news_card.html:17 templates/news/news_list.html:43
+#, python-format
+msgid "Deadline: %(date)s"
+msgstr ""
+
+#: templates/components/news_card.html:17
+msgid "Closed"
+msgstr ""
+
 #: templates/components/page_header.html:10
-#: templates/dashboard/manage/delete.html:7
-#: templates/dashboard/manage/form.html:7 templates/members/profile.html:13
-#: templates/projects/project_detail.html:12
+#: templates/dashboard/manage/_trail.html:3 templates/members/profile.html:13
+#: templates/news/news_detail.html:12 templates/projects/project_detail.html:12
 #: templates/research/production_detail.html:14
 #: templates/research/publication_detail.html:10
+#: templates/training/_learning_header.html:5
+#: templates/training/course_detail.html:12
+#: templates/training/webinar_detail.html:12
 msgid "Breadcrumb"
 msgstr ""
 
 #: templates/components/page_header.html:12 templates/members/profile.html:15
-#: templates/projects/project_detail.html:14
+#: templates/news/news_detail.html:14 templates/projects/project_detail.html:14
 #: templates/research/production_detail.html:16
 #: templates/research/publication_detail.html:12
+#: templates/training/course_detail.html:14
+#: templates/training/webinar_detail.html:14
 msgid "Home"
 msgstr ""
 
@@ -1616,6 +2250,19 @@ msgstr ""
 
 #: templates/components/project_card.html:20
 msgid "Lead:"
+msgstr ""
+
+#: templates/components/webinar_card.html:12
+#: templates/training/_outline.html:25
+#: templates/training/email/webinar_registration.txt:6
+#: templates/training/sequence_detail.html:13
+#: templates/training/webinar_detail.html:22
+#, python-format
+msgid "%(minutes)s min"
+msgstr ""
+
+#: templates/components/webinar_card.html:14
+msgid "Replay"
 msgstr ""
 
 #: templates/core/_join_cta.html:11 templates/core/home.html:168
@@ -1786,15 +2433,15 @@ msgstr ""
 msgid "No action recorded yet."
 msgstr ""
 
-#: templates/dashboard/base.html:11 templates/dashboard/base.html:25
+#: templates/dashboard/base.html:14 templates/dashboard/base.html:28
 msgid "Dashboard menu"
 msgstr ""
 
-#: templates/dashboard/base.html:17
+#: templates/dashboard/base.html:20
 msgid "Active roles"
 msgstr ""
 
-#: templates/dashboard/base.html:21
+#: templates/dashboard/base.html:24
 msgid "No active role"
 msgstr ""
 
@@ -1850,28 +2497,182 @@ msgstr ""
 msgid "No institution yet."
 msgstr ""
 
+#: templates/dashboard/manage/_authors.html:4
+msgid "Authors"
+msgstr ""
+
+#: templates/dashboard/manage/_authors.html:5
+msgid ""
+"In the order of the publication. Link an author to their profile when they "
+"are a DAARA member."
+msgstr ""
+
+#: templates/dashboard/manage/_authors.html:12
+#: templates/dashboard/manage/_authors.html:21
+msgid "Position"
+msgstr ""
+
+#: templates/dashboard/manage/_authors.html:14
+#: templates/dashboard/manage/_authors.html:23
+msgid "DAARA member"
+msgstr ""
+
+#: templates/dashboard/manage/_authors.html:15
+#: templates/dashboard/manage/_authors.html:24
+#: templates/dashboard/manage/_choices.html:16
+#: templates/dashboard/manage/_choices.html:32
+msgid "Remove"
+msgstr ""
+
+#: templates/dashboard/manage/_authors.html:30
+#: templates/dashboard/manage/_choices.html:38
+msgid "Save to get more empty lines."
+msgstr ""
+
+#: templates/dashboard/manage/_choices.html:4
+msgid "Answers"
+msgstr ""
+
+#: templates/dashboard/manage/_choices.html:5
+msgid ""
+"At least two answers. Tick the correct one, or the correct ones for a "
+"question with several correct answers."
+msgstr ""
+
+#: templates/dashboard/manage/_choices.html:15
+#: templates/dashboard/manage/_choices.html:31
+msgid "Correct"
+msgstr ""
+
+#: templates/dashboard/manage/_course_programme.html:8
+#: templates/training/attempt.html:56 templates/training/course_detail.html:66
+#: templates/training/quiz.html:71 templates/training/sequence_detail.html:52
+msgid "Programme"
+msgstr ""
+
+#: templates/dashboard/manage/_course_programme.html:9
+msgid ""
+"Modules, their sequences and the tests. The final test opens to a learner "
+"once every other test is passed."
+msgstr ""
+
+#: templates/dashboard/manage/_course_programme.html:12
+msgid "Add a module"
+msgstr ""
+
+#: templates/dashboard/manage/_course_programme.html:17
+msgid "Save the course to build its programme."
+msgstr ""
+
+#: templates/dashboard/manage/_course_programme.html:24
+#: templates/training/_outline.html:10
+#, python-format
+msgid "Module %(number)s"
+msgstr ""
+
+#: templates/dashboard/manage/_course_programme.html:28
+msgid "Sequence"
+msgstr ""
+
+#: templates/dashboard/manage/_course_programme.html:30
+#: templates/training/sequence_detail.html:34
+msgid "Module test"
+msgstr ""
+
+#: templates/dashboard/manage/_course_programme.html:40
+#: templates/dashboard/manage/_course_programme.html:42
+msgid "Test"
+msgstr ""
+
+#: templates/dashboard/manage/_course_programme.html:46
+msgid "No sequence yet."
+msgstr ""
+
+#: templates/dashboard/manage/_course_programme.html:51
+#, python-format
+msgid "Module test: %(title)s"
+msgstr ""
+
+#: templates/dashboard/manage/_course_programme.html:52
+#: templates/dashboard/manage/_course_programme.html:70
+#: templates/training/quiz.html:13
+#, python-format
+msgid "%(counter)s question"
+msgid_plural "%(counter)s questions"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/dashboard/manage/_course_programme.html:58
+msgid "No module yet: start with a first module."
+msgstr ""
+
+#: templates/dashboard/manage/_course_programme.html:70
+#, python-format
+msgid "pass mark %(mark)s %%"
+msgstr ""
+
+#: templates/dashboard/manage/_course_programme.html:72
+msgid ""
+"Not created yet. Without it, the certificate rewards the module and sequence "
+"tests."
+msgstr ""
+
+#: templates/dashboard/manage/_course_programme.html:77
+msgid "Add the final test"
+msgstr ""
+
+#: templates/dashboard/manage/_quiz_questions.html:6
+msgid "Questions"
+msgstr ""
+
+#: templates/dashboard/manage/_quiz_questions.html:7
+msgid ""
+"Each question is worth one point. A question is right when exactly the "
+"correct answers are ticked."
+msgstr ""
+
+#: templates/dashboard/manage/_quiz_questions.html:10
+msgid "Add a question"
+msgstr ""
+
+#: templates/dashboard/manage/_quiz_questions.html:15
+msgid "Save the test to add its questions."
+msgstr ""
+
+#: templates/dashboard/manage/_quiz_questions.html:27
+msgid "Correct answer:"
+msgstr ""
+
+#: templates/dashboard/manage/_quiz_questions.html:30
+msgid "No answer yet."
+msgstr ""
+
+#: templates/dashboard/manage/_quiz_questions.html:35
+msgid "No question yet."
+msgstr ""
+
 #: templates/dashboard/manage/_row.html:14
 msgid "required"
 msgstr ""
 
 #: templates/dashboard/manage/delete.html:4
-#: templates/dashboard/manage/delete.html:10
-#: templates/dashboard/manage/form.html:72
+#: templates/dashboard/manage/delete.html:8
+#: templates/dashboard/manage/form.html:51
 msgid "Delete"
 msgstr ""
 
-#: templates/dashboard/manage/delete.html:11
+#: templates/dashboard/manage/delete.html:9
 msgid ""
-"This removes it from the site for good. The action is recorded in the action"
-" log."
+"This removes it from the site for good. The action is recorded in the action "
+"log."
 msgstr ""
 
-#: templates/dashboard/manage/delete.html:14
+#: templates/dashboard/manage/delete.html:12
 msgid "Yes, delete"
 msgstr ""
 
-#: templates/dashboard/manage/delete.html:15
-#: templates/dashboard/manage/form.html:69
+#: templates/dashboard/manage/delete.html:13
+#: templates/dashboard/manage/form.html:48
 msgid "Cancel"
 msgstr ""
 
@@ -1880,50 +2681,25 @@ msgstr ""
 msgid "Manage"
 msgstr ""
 
-#: templates/dashboard/manage/form.html:11
+#: templates/dashboard/manage/form.html:13
 #, python-format
 msgid "Add: %(kind)s"
 msgstr ""
 
-#: templates/dashboard/manage/form.html:13
+#: templates/dashboard/manage/form.html:15
 #: templates/dashboard/manage/list.html:56
 msgid "View on the site"
 msgstr ""
 
-#: templates/dashboard/manage/form.html:35
-msgid "Authors"
+#: templates/dashboard/manage/form.html:23
+msgid "Details"
 msgstr ""
 
-#: templates/dashboard/manage/form.html:36
-msgid ""
-"In the order of the publication. Link an author to their profile when they "
-"are a DAARA member."
-msgstr ""
-
-#: templates/dashboard/manage/form.html:43
-#: templates/dashboard/manage/form.html:52
-msgid "Position"
-msgstr ""
-
-#: templates/dashboard/manage/form.html:45
-#: templates/dashboard/manage/form.html:54
-msgid "DAARA member"
-msgstr ""
-
-#: templates/dashboard/manage/form.html:46
-#: templates/dashboard/manage/form.html:55
-msgid "Remove"
-msgstr ""
-
-#: templates/dashboard/manage/form.html:61
-msgid "Save to get more empty lines."
-msgstr ""
-
-#: templates/dashboard/manage/form.html:66 templates/dashboard/profile.html:20
+#: templates/dashboard/manage/form.html:45 templates/dashboard/profile.html:20
 msgid "Save"
 msgstr ""
 
-#: templates/dashboard/manage/form.html:68
+#: templates/dashboard/manage/form.html:47
 msgid "Save and keep editing"
 msgstr ""
 
@@ -1932,7 +2708,7 @@ msgid "Add"
 msgstr ""
 
 #: templates/dashboard/manage/list.html:21
-#: templates/dashboard/manage/list.html:23
+#: templates/dashboard/manage/list.html:23 templates/news/news_list.html:18
 msgid "Search"
 msgstr ""
 
@@ -1940,7 +2716,7 @@ msgstr ""
 msgid "Search…"
 msgstr ""
 
-#: templates/dashboard/manage/list.html:27
+#: templates/dashboard/manage/list.html:27 templates/news/_news_results.html:2
 #, python-format
 msgid "%(counter)s item"
 msgid_plural "%(counter)s items"
@@ -1965,6 +2741,33 @@ msgstr ""
 
 #: templates/dashboard/manage/list.html:66
 msgid "Nothing here yet."
+msgstr ""
+
+#: templates/dashboard/my_courses.html:12
+#: templates/dashboard/my_courses.html:41
+msgid "Browse the courses"
+msgstr ""
+
+#: templates/dashboard/my_courses.html:22
+#, python-format
+msgid "Enrolled on %(date)s"
+msgstr ""
+
+#: templates/dashboard/my_courses.html:22
+#, python-format
+msgid "completed on %(date)s"
+msgstr ""
+
+#: templates/dashboard/my_courses.html:24
+msgid "Progress"
+msgstr ""
+
+#: templates/dashboard/my_courses.html:31
+msgid "Continue"
+msgstr ""
+
+#: templates/dashboard/my_courses.html:40
+msgid "You are not enrolled in any course yet."
 msgstr ""
 
 #: templates/dashboard/profile.html:8
@@ -2011,6 +2814,7 @@ msgstr ""
 #: templates/research/publication_list.html:24
 #: templates/research/publication_list.html:31
 #: templates/research/publication_list.html:38
+#: templates/training/course_list.html:24
 msgid "All"
 msgstr ""
 
@@ -2028,6 +2832,8 @@ msgstr ""
 #: templates/research/production_list.html:44
 #: templates/research/publication_detail.html:68
 #: templates/research/publication_list.html:42
+#: templates/training/course_detail.html:131
+#: templates/training/course_list.html:28
 msgid "Research axis"
 msgstr ""
 
@@ -2043,15 +2849,19 @@ msgstr ""
 msgid "Show alumni instead of active members"
 msgstr ""
 
-#: templates/members/directory.html:36 templates/projects/project_list.html:30
+#: templates/members/directory.html:36 templates/news/news_list.html:30
+#: templates/projects/project_list.html:30
 #: templates/research/production_list.html:46
 #: templates/research/publication_list.html:44
+#: templates/training/course_list.html:30
 msgid "Filter"
 msgstr ""
 
-#: templates/members/directory.html:37 templates/projects/project_list.html:31
+#: templates/members/directory.html:37 templates/news/news_list.html:31
+#: templates/projects/project_list.html:31
 #: templates/research/production_list.html:47
 #: templates/research/publication_list.html:45
+#: templates/training/course_list.html:31
 msgid "Reset"
 msgstr ""
 
@@ -2073,6 +2883,77 @@ msgstr ""
 
 #: templates/members/profile.html:108
 msgid "Elsewhere"
+msgstr ""
+
+#: templates/news/_news_results.html:10
+msgid "Nothing matches these filters."
+msgstr ""
+
+#: templates/news/_news_results.html:14
+msgid "The first news will be published soon."
+msgstr ""
+
+#: templates/news/_news_results.html:15
+msgid "Team news, events and calls for applications will appear here."
+msgstr ""
+
+#: templates/news/news_detail.html:46
+msgid "Deadline"
+msgstr ""
+
+#: templates/news/news_detail.html:48
+msgid "This call is closed."
+msgstr ""
+
+#: templates/news/news_detail.html:50
+msgid "Open call, without a deadline."
+msgstr ""
+
+#: templates/news/news_detail.html:54
+msgid "Read the call and apply"
+msgstr ""
+
+#: templates/news/news_detail.html:54
+msgid "Learn more"
+msgstr ""
+
+#: templates/news/news_detail.html:58
+#: templates/training/webinar_detail.html:124
+msgid "Research axis:"
+msgstr ""
+
+#: templates/news/news_detail.html:61
+msgid "Also in the news"
+msgstr ""
+
+#: templates/news/news_detail.html:69
+msgid "All news and calls"
+msgstr ""
+
+#: templates/news/news_list.html:9
+msgid ""
+"The life of the team, events, and the calls for applications, papers and "
+"projects open to researchers and students."
+msgstr ""
+
+#: templates/news/news_list.html:22
+msgid "Show"
+msgstr ""
+
+#: templates/news/news_list.html:24
+msgid "Everything"
+msgstr ""
+
+#: templates/news/news_list.html:25
+msgid "News and events"
+msgstr ""
+
+#: templates/news/news_list.html:26
+msgid "Calls"
+msgstr ""
+
+#: templates/news/news_list.html:37
+msgid "Open calls"
 msgstr ""
 
 #: templates/projects/_project_results.html:2
@@ -2295,4 +3176,498 @@ msgstr ""
 
 #: templates/research/publication_list.html:18
 msgid "Title, author or journal"
+msgstr ""
+
+#: templates/training/_course_results.html:2
+#, python-format
+msgid "%(counter)s course"
+msgid_plural "%(counter)s courses"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/training/_course_results.html:10
+msgid "No course matches these filters."
+msgstr ""
+
+#: templates/training/_course_results.html:14
+msgid "The first courses are being prepared."
+msgstr ""
+
+#: templates/training/_course_results.html:15
+msgid ""
+"Each course will offer modules and sequences to follow at your own pace, a "
+"test at each step and a certificate on completion."
+msgstr ""
+
+#: templates/training/_learning_header.html:18
+msgid "Preview: your visit is not recorded."
+msgstr ""
+
+#: templates/training/_outline.html:16
+msgid "Viewed:"
+msgstr ""
+
+#: templates/training/_outline_quiz.html:5
+msgid "Passed:"
+msgstr ""
+
+#: templates/training/_outline_quiz.html:9
+#, python-format
+msgid "Final test: %(title)s"
+msgstr ""
+
+#: templates/training/_outline_quiz.html:9
+#, python-format
+msgid "Test: %(title)s"
+msgstr ""
+
+#: templates/training/_quiz_callout.html:12
+msgid "Passed"
+msgstr ""
+
+#: templates/training/_quiz_callout.html:14
+msgid "Take the test"
+msgstr ""
+
+#: templates/training/attempt.html:4 templates/training/attempt.html:8
+msgid "Result"
+msgstr ""
+
+#: templates/training/attempt.html:16
+msgid "Test passed. Well done!"
+msgstr ""
+
+#: templates/training/attempt.html:16
+msgid "Not passed this time."
+msgstr ""
+
+#: templates/training/attempt.html:17 templates/training/quiz.html:14
+#, python-format
+msgid "Pass mark: %(mark)s %%"
+msgstr ""
+
+#: templates/training/attempt.html:17 templates/training/quiz.html:15
+#, python-format
+msgid "%(counter)s attempt left"
+msgid_plural "%(counter)s attempts left"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/training/attempt.html:21 templates/training/course_detail.html:99
+msgid "View my certificate"
+msgstr ""
+
+#: templates/training/attempt.html:24
+msgid "Try again"
+msgstr ""
+
+#: templates/training/attempt.html:26
+#: templates/training/sequence_detail.html:46
+msgid "Back to the course"
+msgstr ""
+
+#: templates/training/attempt.html:30
+msgid ""
+"The correct answers and explanations appear once the test is passed or your "
+"attempts are used up."
+msgstr ""
+
+#: templates/training/attempt.html:37
+msgid "Right"
+msgstr ""
+
+#: templates/training/attempt.html:37
+msgid "Wrong"
+msgstr ""
+
+#: templates/training/attempt.html:44
+msgid "Your answer"
+msgstr ""
+
+#: templates/training/attempt.html:45 templates/training/quiz.html:41
+msgid "Correct answer"
+msgstr ""
+
+#: templates/training/attempt.html:49
+msgid "Explanation:"
+msgstr ""
+
+#: templates/training/certificate.html:16
+#, python-format
+msgid ""
+"Valid certificate, issued by DAARA to <strong>%(name)s</strong> on %(date)s."
+msgstr ""
+
+#: templates/training/certificate.html:18
+msgid "Print or save as PDF"
+msgstr ""
+
+#: templates/training/certificate.html:21
+#: templates/training/certificate.html:27
+msgid "Certificate of completion"
+msgstr ""
+
+#: templates/training/certificate.html:28
+msgid "This certifies that"
+msgstr ""
+
+#: templates/training/certificate.html:30
+msgid "has successfully completed the course"
+msgstr ""
+
+#: templates/training/certificate.html:33
+#, python-format
+msgid "final test: %(score)s %%"
+msgstr ""
+
+#: templates/training/certificate.html:39
+msgid "Issued on"
+msgstr ""
+
+#: templates/training/certificate.html:45
+msgid "Instructor"
+msgid_plural "Instructors"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/training/certificate.html:49
+msgid "Verification"
+msgstr ""
+
+#: templates/training/certificate.html:57
+msgid "Anyone can check this certificate at this address, with its code."
+msgstr ""
+
+#: templates/training/certificate.html:57
+msgid "See the course"
+msgstr ""
+
+#: templates/training/course_detail.html:22
+msgid "Certificate on completion"
+msgstr ""
+
+#: templates/training/course_detail.html:39
+msgid "About the course"
+msgstr ""
+
+#: templates/training/course_detail.html:48
+msgid "What you will learn"
+msgstr ""
+
+#: templates/training/course_detail.html:60
+msgid "Prerequisites"
+msgstr ""
+
+#: templates/training/course_detail.html:68
+#, python-format
+msgid "%(counter)s sequence"
+msgid_plural "%(counter)s sequences"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/training/course_detail.html:68
+msgid "final test"
+msgstr ""
+
+#: templates/training/course_detail.html:71
+msgid "The programme is being written."
+msgstr ""
+
+#: templates/training/course_detail.html:77
+msgid "Instructors"
+msgstr ""
+
+#: templates/training/course_detail.html:95
+#: templates/training/course_detail.html:97
+msgid "Your progress"
+msgstr ""
+
+#: templates/training/course_detail.html:101
+msgid "Continue the course"
+msgstr ""
+
+#: templates/training/course_detail.html:101
+msgid "Start the course"
+msgstr ""
+
+#: templates/training/course_detail.html:103
+msgid "Go to the final test"
+msgstr ""
+
+#: templates/training/course_detail.html:105
+#, python-format
+msgid "Completed on %(date)s."
+msgstr ""
+
+#: templates/training/course_detail.html:107
+msgid "Free course, at your own pace."
+msgstr ""
+
+#: templates/training/course_detail.html:108
+msgid "Enrol to follow the sequences, take the tests and earn the certificate."
+msgstr ""
+
+#: templates/training/course_detail.html:112
+msgid "Enrol in the course"
+msgstr ""
+
+#: templates/training/course_detail.html:115
+msgid "Sign in to enrol"
+msgstr ""
+
+#: templates/training/course_detail.html:118
+msgid "Enrolment is closed."
+msgstr ""
+
+#: templates/training/course_detail.html:119
+msgid "Enrolled learners keep their access to the course."
+msgstr ""
+
+#: templates/training/course_detail.html:121
+msgid "Preview"
+msgstr ""
+
+#: templates/training/course_detail.html:122
+msgid "This course is not published: only editors see it."
+msgstr ""
+
+#: templates/training/course_detail.html:123
+msgid "Preview the sequences"
+msgstr ""
+
+#: templates/training/course_detail.html:128
+#: templates/training/course_list.html:22
+msgid "Level"
+msgstr ""
+
+#: templates/training/course_detail.html:129
+msgid "Duration"
+msgstr ""
+
+#: templates/training/course_detail.html:130
+msgid "Teaching language"
+msgstr ""
+
+#: templates/training/course_detail.html:133
+msgid "All courses"
+msgstr ""
+
+#: templates/training/course_list.html:9
+msgid ""
+"Courses designed by DAARA researchers: modules, sequences, tests at each "
+"step and a certificate on completion."
+msgstr ""
+
+#: templates/training/course_list.html:18
+msgid "Title or topic"
+msgstr ""
+
+#: templates/training/email/webinar_registration.txt:1
+#, python-format
+msgid "Hello %(name)s,"
+msgstr ""
+
+#: templates/training/email/webinar_registration.txt:3
+#, python-format
+msgid "Your registration for the webinar “%(title)s” is confirmed."
+msgstr ""
+
+#: templates/training/email/webinar_registration.txt:5
+msgid "Date:"
+msgstr ""
+
+#: templates/training/email/webinar_registration.txt:6
+msgid "Duration:"
+msgstr ""
+
+#: templates/training/email/webinar_registration.txt:7
+msgid "Connection link:"
+msgstr ""
+
+#: templates/training/email/webinar_registration.txt:9
+msgid "Webinar page:"
+msgstr ""
+
+#: templates/training/email/webinar_registration.txt:11
+msgid "See you soon,"
+msgstr ""
+
+#: templates/training/email/webinar_registration.txt:12
+msgid "The DAARA team"
+msgstr ""
+
+#: templates/training/quiz.html:15
+msgid "Unlimited attempts"
+msgstr ""
+
+#: templates/training/quiz.html:23
+#, python-format
+msgid "See your last result (%(score)s %%)"
+msgstr ""
+
+#: templates/training/quiz.html:27
+msgid ""
+"Preview: the correct answers are marked. Enrol in the course to take the "
+"test."
+msgstr ""
+
+#: templates/training/quiz.html:30
+msgid "Answer every question before submitting."
+msgstr ""
+
+#: templates/training/quiz.html:34
+msgid "Several answers possible."
+msgstr ""
+
+#: templates/training/quiz.html:34
+msgid "One answer."
+msgstr ""
+
+#: templates/training/quiz.html:50
+msgid "Submit my answers"
+msgstr ""
+
+#: templates/training/quiz.html:57
+msgid "Your attempts"
+msgstr ""
+
+#: templates/training/quiz.html:62
+msgid "not passed"
+msgstr ""
+
+#: templates/training/sequence_detail.html:8
+#, python-format
+msgid "Sequence %(number)s of %(total)s · %(module)s"
+msgstr ""
+
+#: templates/training/sequence_detail.html:18
+msgid "Watch the video"
+msgstr ""
+
+#: templates/training/sequence_detail.html:21
+msgid "Open the resource"
+msgstr ""
+
+#: templates/training/sequence_detail.html:33
+msgid "Test of this sequence"
+msgstr ""
+
+#: templates/training/sequence_detail.html:39
+msgid "Sequences"
+msgstr ""
+
+#: templates/training/sequence_detail.html:44
+msgid "Next:"
+msgstr ""
+
+#: templates/training/webinar_detail.html:40
+msgid "About the webinar"
+msgstr ""
+
+#: templates/training/webinar_detail.html:49
+msgid "Speakers"
+msgstr ""
+
+#: templates/training/webinar_detail.html:62
+msgid "Guest speaker"
+msgstr ""
+
+#: templates/training/webinar_detail.html:74
+msgid "This webinar has been cancelled."
+msgstr ""
+
+#: templates/training/webinar_detail.html:76
+msgid "This webinar has taken place."
+msgstr ""
+
+#: templates/training/webinar_detail.html:78
+msgid "Watch the replay"
+msgstr ""
+
+#: templates/training/webinar_detail.html:80
+msgid "The replay will be published here."
+msgstr ""
+
+#: templates/training/webinar_detail.html:83
+#: templates/training/webinar_detail.html:87
+msgid "You are registered."
+msgstr ""
+
+#: templates/training/webinar_detail.html:84
+msgid "Join the webinar"
+msgstr ""
+
+#: templates/training/webinar_detail.html:85
+msgid "The link opens the video-conference room."
+msgstr ""
+
+#: templates/training/webinar_detail.html:88
+msgid "The connection link will be sent to you before the webinar."
+msgstr ""
+
+#: templates/training/webinar_detail.html:90
+msgid "Register"
+msgstr ""
+
+#: templates/training/webinar_detail.html:91
+msgid "Free. You will receive the connection link by email."
+msgstr ""
+
+#: templates/training/webinar_detail.html:106
+msgid "Register for the webinar"
+msgstr ""
+
+#: templates/training/webinar_detail.html:107
+msgid "Your details are only used for this webinar."
+msgstr ""
+
+#: templates/training/webinar_detail.html:107
+#, python-format
+msgid "To have them deleted, write to %(email)s."
+msgstr ""
+
+#: templates/training/webinar_detail.html:110
+msgid "Registration is closed."
+msgstr ""
+
+#: templates/training/webinar_detail.html:111
+msgid "All seats have been taken."
+msgstr ""
+
+#: templates/training/webinar_detail.html:114
+msgid "Add to my calendar"
+msgstr ""
+
+#: templates/training/webinar_detail.html:120
+msgid "Slides"
+msgstr ""
+
+#: templates/training/webinar_detail.html:120
+msgid "Download the slides"
+msgstr ""
+
+#: templates/training/webinar_detail.html:125
+msgid "All webinars"
+msgstr ""
+
+#: templates/training/webinar_list.html:9
+msgid ""
+"Research presentations and tutorials by DAARA members and their guests, live "
+"then as replays."
+msgstr ""
+
+#: templates/training/webinar_list.html:14
+msgid "Upcoming"
+msgstr ""
+
+#: templates/training/webinar_list.html:22
+msgid "No webinar scheduled for now."
+msgstr ""
+
+#: templates/training/webinar_list.html:23
+msgid "The next sessions will be announced here and in the news."
+msgstr ""
+
+#: templates/training/webinar_list.html:30
+msgid "Past webinars"
 msgstr ""

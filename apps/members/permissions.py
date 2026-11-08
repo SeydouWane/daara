@@ -118,6 +118,23 @@ MANAGE_RULES = {
     "research.dataset": (Module.DATASETS, {}),
     "research.aimodel": (Module.MODELS, {}),
     "projects.project": (Module.PROJECTS, {}),
+    # Une formation se supprime comme une production (A) ; ses modules, séquences, tests et
+    # questions se retirent en la construisant (P).
+    "training.course": (Module.TRAININGS, {}),
+    "training.coursemodule": (Module.TRAININGS, {"delete": "P"}),
+    "training.sequence": (Module.TRAININGS, {"delete": "P"}),
+    "training.quiz": (Module.TRAININGS, {"delete": "P"}),
+    "training.question": (Module.TRAININGS, {"delete": "P"}),
+    "training.webinar": (Module.TRAININGS, {}),
+    # Inscriptions et certificats : l'éditeur les consulte (L) ; seul l'administrateur inscrit
+    # quelqu'un ou corrige. Un certificat ne s'ajoute pas à la main (« - » : personne).
+    "training.enrollment": (Module.REGISTRATIONS, {"view": "L", "add": "A", "change": "A"}),
+    "training.webinarregistration": (
+        Module.REGISTRATIONS,
+        {"view": "L", "add": "A", "change": "A"},
+    ),
+    "training.certificate": (Module.REGISTRATIONS, {"view": "L", "add": "-", "change": "A"}),
+    "news.newsitem": (Module.NEWS, {}),
     "members.institution": (Module.ADMINISTRATION, {}),
     "members.grade": (Module.ADMINISTRATION, {}),
     "members.user": (Module.ADMINISTRATION, {}),

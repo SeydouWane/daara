@@ -1,6 +1,9 @@
 {% extends "base.html" %}
 {% load i18n %}
 
+{# Les messages s'affichent dans la colonne de contenu, pas en haut de page. #}
+{% block messages %}{% endblock %}
+
 {% block content %}
 <div class="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-8 md:flex-row md:items-start">
   {# Grand écran : le sidebar reste fixe pendant le défilement et défile seul s'il est plus haut que l'écran. #}
@@ -24,15 +27,19 @@
         </div>
         <nav class="mt-2" aria-label="{% translate 'Dashboard menu' %}">
           {% for section in sidebar %}
-            <h2 class="mt-5 px-3 text-xs font-semibold text-stone-500">{{ section.title }}</h2>
-            <ul class="mt-1 space-y-0.5">
-              {% for link in section.links %}
-                <li>
-                  <a href="{{ link.url }}" {% if link.current %}aria-current="page"{% endif %}
-                     class="block rounded px-3 py-2 text-sm {% if link.current %}bg-brand-50 font-semibold text-brand-800{% else %}text-stone-700 hover:bg-stone-100{% endif %}">{{ link.label }}</a>
-                </li>
-              {% endfor %}
-            </ul>
+            {% if section.collapsible %}
+              {# Section repliable : ouverte quand elle contient la page affichée. #}
+              <details class="group/section mt-3 border-t border-stone-100 pt-2" {% if section.open %}open{% endif %}>
+                <summary class="flex cursor-pointer list-none items-center justify-between rounded px-3 py-2 text-xs font-semibold text-stone-500 hover:bg-stone-50 hover:text-stone-800 [&::-webkit-details-marker]:hidden">
+                  {{ section.title }}
+                  {% include "components/icon.html" with name="chevron" class="size-4 transition-transform group-open/section:rotate-180" %}
+                </summary>
+                {% include "dashboard/_sidebar_links.html" with links=section.links %}
+              </details>
+            {% else %}
+              <h2 class="mt-5 px-3 text-xs font-semibold text-stone-500">{{ section.title }}</h2>
+              {% include "dashboard/_sidebar_links.html" with links=section.links %}
+            {% endif %}
           {% endfor %}
         </nav>
       </div>

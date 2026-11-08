@@ -1,0 +1,23 @@
+{% load i18n %}{% comment %}Carte d'un webinaire : date en pastille, titre, intervenants, état.{% endcomment %}
+<article class="flex h-full gap-5 rounded-2xl border border-stone-200 bg-white p-5 transition hover:border-brand-600 hover:shadow-lg">
+  <div class="flex w-16 flex-none flex-col items-center justify-center self-start rounded-xl bg-brand-50 py-2 text-brand-900 ring-1 ring-brand-100">
+    <span class="text-xs font-semibold uppercase">{{ webinar.starts_at|date:"M" }}</span>
+    <span class="font-display text-2xl font-bold leading-none">{{ webinar.starts_at|date:"j" }}</span>
+    <span class="text-xs text-stone-500">{{ webinar.starts_at|date:"Y" }}</span>
+  </div>
+  <div class="min-w-0 flex-1">
+    <div class="flex flex-wrap items-center gap-2 text-xs">
+      {% if webinar.status == "cancelled" %}<span class="rounded-full bg-red-50 px-2.5 py-1 font-semibold text-red-800">{% translate "Cancelled" %}</span>{% endif %}
+      <span class="inline-flex items-center gap-1 font-medium text-stone-500">{% include "components/icon.html" with name="clock" class="size-3.5" %}{{ webinar.starts_at|time:"H:i" }} GMT · {% blocktranslate with minutes=webinar.duration_minutes %}{{ minutes }} min{% endblocktranslate %}</span>
+      {% if webinar.language %}<span class="rounded bg-stone-100 px-1.5 py-0.5 font-semibold uppercase text-stone-600">{{ webinar.language }}</span>{% endif %}
+      {% if webinar.recording_url %}<span class="inline-flex items-center gap-1 rounded-full bg-ochre-50 px-2.5 py-1 font-medium text-ochre-800">{% include "components/icon.html" with name="play" class="size-3.5" %}{% translate "Replay" %}</span>{% endif %}
+    </div>
+    <h3 class="mt-2 font-semibold leading-snug text-stone-900"><a href="{{ webinar.get_absolute_url }}" class="hover:text-brand-800 hover:underline">{{ webinar.title }}</a></h3>
+    <p class="mt-1.5 text-sm text-stone-600">{{ webinar.summary|truncatewords:28 }}</p>
+    {% with speakers=webinar.speakers.all %}
+      {% if speakers or webinar.guest_speakers %}
+        <p class="mt-3 text-sm text-stone-500">{% for member in speakers %}<span class="font-medium text-stone-700">{{ member }}</span>{% if not forloop.last or webinar.guest_speakers %}, {% endif %}{% endfor %}{{ webinar.guest_speakers }}</p>
+      {% endif %}
+    {% endwith %}
+  </div>
+</article>

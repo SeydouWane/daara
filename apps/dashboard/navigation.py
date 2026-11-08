@@ -73,6 +73,9 @@ def _manage(label, key):
 class Section:
     title: str
     links: tuple[Link, ...]
+    # Section repliée sauf si elle contient la page affichée : les longues listes de gestion
+    # ne noient pas les liens de tous les jours.
+    collapsible: bool = False
 
 
 SECTIONS = (
@@ -81,12 +84,46 @@ SECTIONS = (
         (
             Link(_("Overview"), "dashboard:home", _everyone),
             Link(_("My profile"), "dashboard:profile", _has_profile),
+            Link(_("My courses"), "dashboard:my_courses", _everyone),
         ),
     ),
-    Section(_("Review"), (Link(_("Validation queue"), "dashboard:validation", _reviewer),)),
-    Section(_("Editorial"), (Link(_("Translations"), "dashboard:translations", _editor),)),
-    Section(_("Monitoring"), (Link(_("Indicators"), "dashboard:indicators", _monitoring),)),
-    # Tout ce que montre la vitrine, dans l'ordre de ses menus.
+    Section(
+        _("Follow-up"),
+        (
+            Link(_("Validation queue"), "dashboard:validation", _reviewer),
+            Link(_("Translations"), "dashboard:translations", _editor),
+            Link(_("Indicators"), "dashboard:indicators", _monitoring),
+        ),
+    ),
+    # Les sections suivantes suivent les menus de la vitrine.
+    Section(
+        _("Training and news"),
+        (
+            _manage(_("Training courses"), "courses"),
+            _manage(_("Enrolments"), "enrolments"),
+            _manage(_("Certificates"), "certificates"),
+            _manage(_("Webinars"), "webinars"),
+            _manage(_("Webinar registrations"), "webinar-registrations"),
+            _manage(_("News and calls"), "news"),
+        ),
+        collapsible=True,
+    ),
+    Section(
+        _("Research"),
+        (
+            _manage(_("Research axes"), "axes"),
+            _manage(_("Publications"), "publications"),
+            _manage(_("Datasets"), "datasets"),
+            _manage(_("Models and code"), "models"),
+            _manage(_("Projects"), "projects"),
+        ),
+        collapsible=True,
+    ),
+    Section(
+        _("Members and partners"),
+        (_manage(_("Members"), "members"), _manage(_("Institutions"), "institutions")),
+        collapsible=True,
+    ),
     Section(
         _("Public site"),
         (
@@ -96,18 +133,7 @@ SECTIONS = (
             _manage(_("Open standards"), "standards"),
             _manage(_("Partnership steps"), "partnership-steps"),
         ),
-    ),
-    Section(
-        _("Catalogue"),
-        (
-            _manage(_("Research axes"), "axes"),
-            _manage(_("Publications"), "publications"),
-            _manage(_("Datasets"), "datasets"),
-            _manage(_("Models and code"), "models"),
-            _manage(_("Projects"), "projects"),
-            _manage(_("Members"), "members"),
-            _manage(_("Institutions"), "institutions"),
-        ),
+        collapsible=True,
     ),
     Section(
         _("Administration"),
@@ -117,6 +143,7 @@ SECTIONS = (
             _manage(_("Grades"), "grades"),
             Link(_("Action log"), "dashboard:action_log", _action_log),
         ),
+        collapsible=True,
     ),
 )
 
@@ -128,19 +155,37 @@ def is_allowed(user, url_name):
     return _LINKS[url_name].allowed(user)
 
 
-def sidebar(user, path=""):
-    """Sections visibles pour `user` : une section sans lien autorisé n'apparaît pas. Le lien
-    courant est celui dont l'adresse commence la page affichée (ajout, modification…)."""
+def sidebar(user, path="", current=None):
+    """Sections visibles pour `user` : une section sans lien autorisé n'apparaît pas.
+
+    Le lien courant est celui dont l'adresse est le plus long début de la page affichée
+    (ajout, modification…). `current` remplace cette page : un module de formation éclaire
+    ainsi le lien de sa formation. Une section repliable s'ouvre si elle contient ce lien.
+    """
+    target = current or path
     home = reverse("dashboard:home")
     sections = []
     for section in SECTIONS:
-        links = []
-        for link in section.links:
-            if not link.allowed(user):
-                continue
-            url = reverse(link.url_name, args=link.args)
-            current = path == url or (url != home and path.startswith(url))
-            links.append({"label": link.label, "url": url, "current": current})
+        links = [
+            {"label": link.label, "url": reverse(link.url_name, args=link.args)}
+            for link in section.links
+            if link.allowed(user)
+        ]
         if links:
-            sections.append({"title": section.title, "links": links})
+            sections.append(
+                {"title": section.title, "links": links, "collapsible": section.collapsible}
+            )
+    matches = [
+        link
+        for section in sections
+        for link in section["links"]
+        if target == link["url"] or (link["url"] != home and target.startswith(link["url"]))
+    ]
+    best = max(matches, key=lambda link: len(link["url"]), default=None)
+    for section in sections:
+        for link in section["links"]:
+            link["current"] = link is best
+        section["open"] = not section["collapsible"] or any(
+            link["current"] for link in section["links"]
+        )
     return sections

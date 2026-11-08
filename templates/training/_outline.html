@@ -1,0 +1,42 @@
+{% load i18n %}{% comment %}
+Programme d'une formation : modules, séquences et tests, cochés pour un apprenant inscrit.
+  course, modules, seen, passed, active_quizzes (tests qui ont des questions), final_quiz
+  linkable : liens vers les séquences et les tests ; current : clé de la séquence affichée
+  compact : version de la colonne latérale d'une séquence
+{% endcomment %}
+<ol class="{% if compact %}space-y-5 text-sm{% else %}space-y-4{% endif %}">
+  {% for module in modules %}
+    <li id="module-{{ module.pk }}" class="{% if not compact %}rounded-2xl border border-stone-200 p-5{% endif %}">
+      <p class="font-semibold text-stone-900"><span class="block text-xs font-semibold uppercase tracking-wide text-brand-700">{% blocktranslate with number=forloop.counter %}Module {{ number }}{% endblocktranslate %}</span>{{ module.title }}</p>
+      {% if module.summary and not compact %}<p class="mt-1 text-sm text-stone-600">{{ module.summary }}</p>{% endif %}
+      <ul class="mt-2 space-y-0.5">
+        {% for sequence in module.sequences.all %}
+          <li class="flex items-start gap-2.5 rounded-lg px-2 py-1.5 {% if sequence.pk == current %}bg-brand-50{% endif %}">
+            {% if sequence.pk in seen %}
+              <span class="mt-0.5 flex size-5 flex-none items-center justify-center rounded-full bg-brand-700 text-white">{% include "components/icon.html" with name="check" class="size-3" stroke="3" %}<span class="sr-only">{% translate "Viewed:" %}</span></span>
+            {% else %}
+              <span class="mt-0.5 size-5 flex-none rounded-full border-2 border-stone-300" aria-hidden="true"></span>
+            {% endif %}
+            {% if linkable %}
+              <a href="{% url 'training:sequence' course.slug sequence.pk %}" {% if sequence.pk == current %}aria-current="page"{% endif %} class="min-w-0 flex-1 {% if sequence.pk == current %}font-semibold text-brand-800{% else %}text-stone-800 hover:text-brand-800 hover:underline{% endif %}">{{ sequence.title }}</a>
+            {% else %}
+              <span class="min-w-0 flex-1 text-stone-800">{{ sequence.title }}</span>
+            {% endif %}
+            {% if sequence.duration_minutes and not compact %}<span class="flex-none text-xs text-stone-500">{% blocktranslate with minutes=sequence.duration_minutes %}{{ minutes }} min{% endblocktranslate %}</span>{% endif %}
+          </li>
+          {% for quiz in sequence.quizzes.all %}{% if quiz.pk in active_quizzes %}
+            {% include "training/_outline_quiz.html" %}
+          {% endif %}{% endfor %}
+        {% endfor %}
+        {% for quiz in module.quizzes.all %}{% if quiz.pk in active_quizzes %}
+          {% include "training/_outline_quiz.html" %}
+        {% endif %}{% endfor %}
+      </ul>
+    </li>
+  {% endfor %}
+  {% if final_quiz %}
+    <li class="{% if not compact %}rounded-2xl border border-ochre-200 bg-ochre-50/50 p-5{% endif %}">
+      <ul>{% include "training/_outline_quiz.html" with quiz=final_quiz final=True %}</ul>
+    </li>
+  {% endif %}
+</ol>

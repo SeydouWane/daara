@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Result" %} — {{ quiz.title|truncatechars:50 }} — DAARA{% endblock %}
+{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block content %}
+{% translate "Result" as eyebrow %}
+{% include "training/_learning_header.html" with title=quiz.title %}
+
+<div class="mx-auto grid max-w-6xl gap-10 px-4 py-10 lg:grid-cols-[1fr_18rem]">
+  <div class="min-w-0">
+    <div class="flex flex-wrap items-center gap-6 rounded-2xl p-6 {% if attempt.passed %}bg-brand-50 ring-1 ring-brand-100{% else %}bg-stone-50 ring-1 ring-stone-200{% endif %}">
+      <p class="font-display text-5xl font-bold {% if attempt.passed %}text-brand-800{% else %}text-stone-800{% endif %}">{{ attempt.score }} %</p>
+      <div>
+        <p class="text-lg font-semibold text-stone-900">{% if attempt.passed %}{% translate "Test passed. Well done!" %}{% else %}{% translate "Not passed this time." %}{% endif %}</p>
+        <p class="mt-1 text-sm text-stone-600">{% blocktranslate with mark=quiz.pass_mark %}Pass mark: {{ mark }} %{% endblocktranslate %}{% if attempts_left is not None and not attempt.passed %} · {% blocktranslate count counter=attempts_left %}{{ counter }} attempt left{% plural %}{{ counter }} attempts left{% endblocktranslate %}{% endif %}</p>
+      </div>
+      <div class="flex flex-wrap gap-3 sm:ml-auto">
+        {% if certificate %}
+          <a href="{{ certificate.get_absolute_url }}" class="inline-flex items-center gap-2 rounded-xl bg-ochre-700 px-4 py-2.5 font-semibold text-white hover:bg-ochre-800">{% include "components/icon.html" with name="award" class="size-5" %}{% translate "View my certificate" %}</a>
+        {% endif %}
+        {% if can_retry %}
+          <a href="{{ quiz.get_absolute_url }}" class="inline-flex items-center gap-2 rounded-xl bg-brand-700 px-4 py-2.5 font-semibold text-white hover:bg-brand-800">{% translate "Try again" %}</a>
+        {% endif %}
+        <a href="{{ course.get_absolute_url }}" class="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 font-semibold text-brand-800 ring-1 ring-brand-100 hover:bg-white">{% translate "Back to the course" %}</a>
+      </div>
+    </div>
+
+    {% if not reveal %}<p class="mt-6 text-sm text-stone-600">{% translate "The correct answers and explanations appear once the test is passed or your attempts are used up." %}</p>{% endif %}
+
+    <ol class="mt-8 space-y-5">
+      {% for item in review %}
+        <li class="rounded-2xl border p-5 sm:p-6 {% if item.right %}border-brand-100{% else %}border-red-200{% endif %}">
+          <p class="flex items-start justify-between gap-4 font-semibold text-stone-900">
+            <span><span class="text-brand-700">{{ forloop.counter }}.</span> {{ item.question.text }}</span>
+            {% if item.right %}<span class="flex-none rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-800">{% translate "Right" %}</span>{% else %}<span class="flex-none rounded-full bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-800">{% translate "Wrong" %}</span>{% endif %}
+          </p>
+          <ul class="mt-4 space-y-2 text-sm">
+            {% for option in item.choices %}
+              <li class="flex items-start gap-3 rounded-xl border px-4 py-2.5 {% if option.correct %}border-brand-600 bg-brand-50{% elif option.selected %}border-stone-300 bg-stone-50{% else %}border-stone-200{% endif %}">
+                <span class="mt-0.5 flex-none">{% if option.selected %}●{% else %}○{% endif %}</span>
+                <span class="flex-1 text-stone-800">{{ option.choice.text }}</span>
+                {% if option.selected %}<span class="flex-none text-xs text-stone-500">{% translate "Your answer" %}</span>{% endif %}
+                {% if option.correct %}<span class="flex-none text-xs font-semibold text-brand-800">{% translate "Correct answer" %}</span>{% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+          {% if reveal and item.question.explanation %}<p class="mt-4 rounded-xl bg-stone-50 px-4 py-3 text-sm text-stone-700"><span class="font-semibold">{% translate "Explanation:" %}</span> {{ item.question.explanation }}</p>{% endif %}
+        </li>
+      {% endfor %}
+    </ol>
+  </div>
+
+  <aside class="lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:self-start lg:overflow-y-auto">
+    <h2 class="text-sm font-semibold text-stone-500">{% translate "Programme" %}</h2>
+    <div class="mt-3">{% include "training/_outline.html" with compact=True current=None final_quiz=course_final_quiz %}</div>
+  </aside>
+</div>
+{% endblock %}

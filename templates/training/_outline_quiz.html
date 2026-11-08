@@ -1,0 +1,14 @@
+{% load i18n %}{% comment %}Un test dans le programme ; final : le test final de la formation.{% endcomment %}
+<li class="flex items-start gap-2.5 rounded-lg px-2 py-1.5">
+  {% if quiz.pk in passed %}
+    <span class="mt-0.5 flex size-5 flex-none items-center justify-center rounded-full bg-ochre-700 text-white">{% include "components/icon.html" with name="check" class="size-3" stroke="3" %}<span class="sr-only">{% translate "Passed:" %}</span></span>
+  {% else %}
+    <span class="mt-0.5 flex-none text-ochre-700">{% include "components/icon.html" with name=final|yesno:"award,quiz" class="size-5" %}</span>
+  {% endif %}
+  {% if final %}{% blocktranslate with title=quiz.title asvar label %}Final test: {{ title }}{% endblocktranslate %}{% else %}{% blocktranslate with title=quiz.title asvar label %}Test: {{ title }}{% endblocktranslate %}{% endif %}
+  {% if linkable %}
+    <a href="{% url 'training:quiz' course.slug quiz.pk %}" class="min-w-0 flex-1 font-medium text-ochre-800 hover:underline">{{ label }}</a>
+  {% else %}
+    <span class="min-w-0 flex-1 font-medium text-ochre-800">{{ label }}</span>
+  {% endif %}
+</li>

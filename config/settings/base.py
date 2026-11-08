@@ -139,6 +139,11 @@ STORAGES = {
 
 X_FRAME_OPTIONS = "DENY"
 
+# Courriels (confirmations d'inscription aux webinaires). Sans EMAIL_URL, ils s'écrivent dans
+# le journal ; en production : smtp+tls://utilisateur:motdepasse@serveur:587.
+vars().update(env.email_url("EMAIL_URL", default="consolemail://"))
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="DAARA <no-reply@localhost>")
+
 # OpenAlex : une adresse de contact donne accès au « polite pool », plus rapide et plus stable.
 OPENALEX_MAILTO = env("OPENALEX_MAILTO", default="")
 

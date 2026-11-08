@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load i18n daara %}
+
+{% block title %}{{ sequence.title|truncatechars:60 }} — {{ course.title|truncatechars:40 }} — DAARA{% endblock %}
+{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block content %}
+{% blocktranslate with number=position total=total module=sequence.module.title asvar eyebrow %}Sequence {{ number }} of {{ total }} · {{ module }}{% endblocktranslate %}
+{% include "training/_learning_header.html" with title=sequence.title %}
+
+<div class="mx-auto grid max-w-6xl gap-10 px-4 py-10 lg:grid-cols-[1fr_18rem]">
+  <article class="min-w-0">
+    {% if sequence.duration_minutes %}<p class="inline-flex items-center gap-1.5 text-sm text-stone-500">{% include "components/icon.html" with name="clock" class="size-4" %}{% blocktranslate with minutes=sequence.duration_minutes %}{{ minutes }} min{% endblocktranslate %}</p>{% endif %}
+
+    {% if sequence.video_url or sequence.resource_url %}
+      <div class="mt-4 flex flex-wrap gap-3">
+        {% if sequence.video_url %}
+          <a href="{{ sequence.video_url }}" rel="noopener" class="inline-flex items-center gap-2 rounded-xl bg-brand-700 px-4 py-2.5 font-semibold text-white hover:bg-brand-800">{% include "components/icon.html" with name="play" class="size-5" %}{% translate "Watch the video" %}{% include "components/icon.html" with name="external" class="size-4" %}</a>
+        {% endif %}
+        {% if sequence.resource_url %}
+          <a href="{{ sequence.resource_url }}" rel="noopener" class="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 font-semibold text-brand-800 ring-1 ring-brand-100 hover:bg-brand-50">{% include "components/icon.html" with name="download" class="size-5" %}{% translate "Open the resource" %}{% include "components/icon.html" with name="external" class="size-4" %}</a>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% if sequence.body %}
+      {% if fallback %}<p class="mt-6 inline-flex items-center gap-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-stone-800 ring-1 ring-ochre-500/40">{% include "components/icon.html" with name="globe" class="size-4" %}{{ fallback.message }}</p>{% endif %}
+      <div class="prose mt-6"{% if fallback %} lang="{{ fallback.lang }}"{% endif %}>{{ sequence.body|render_markdown }}</div>
+    {% endif %}
+
+    {% if quiz or module_quiz or final_quiz %}
+      <div class="mt-10 space-y-3">
+        {% if quiz %}{% include "training/_quiz_callout.html" with test=quiz label=_("Test of this sequence") %}{% endif %}
+        {% if module_quiz %}{% include "training/_quiz_callout.html" with test=module_quiz label=_("Module test") %}{% endif %}
+        {% if final_quiz %}{% include "training/_quiz_callout.html" with test=final_quiz label=_("Final test") final=True %}{% endif %}
+      </div>
+    {% endif %}
+
+    <nav aria-label="{% translate 'Sequences' %}" class="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-stone-200 pt-6">
+      {% if previous %}
+        <a href="{% url 'training:sequence' course.slug previous.pk %}" rel="prev" class="inline-flex max-w-xs items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-brand-800 ring-1 ring-brand-100 hover:bg-brand-50"><span aria-hidden="true">←</span><span class="truncate">{{ previous.title }}</span></a>
+      {% else %}<span></span>{% endif %}
+      {% if next %}
+        <a href="{% url 'training:sequence' course.slug next.pk %}" rel="next" class="inline-flex max-w-xs items-center gap-2 rounded-xl bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800"><span class="truncate">{% translate "Next:" %} {{ next.title }}</span><span aria-hidden="true">→</span></a>
+      {% else %}
+        <a href="{{ course.get_absolute_url }}" class="inline-flex items-center gap-2 rounded-xl bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800">{% translate "Back to the course" %}</a>
+      {% endif %}
+    </nav>
+  </article>
+
+  <aside class="lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:self-start lg:overflow-y-auto">
+    <h2 class="text-sm font-semibold text-stone-500">{% translate "Programme" %}</h2>
+    <div class="mt-3">{% include "training/_outline.html" with compact=True current=sequence.pk final_quiz=course_final_quiz %}</div>
+  </aside>
+</div>
+{% endblock %}

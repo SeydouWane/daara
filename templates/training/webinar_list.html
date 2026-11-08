@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Webinars" %} — DAARA{% endblock %}
+
+{% block content %}
+{% translate "Training and news" as section %}
+{% translate "Webinars" as title %}
+{% translate "Research presentations and tutorials by DAARA members and their guests, live then as replays." as summary %}
+{% include "components/page_header.html" with title=title summary=summary eyebrow=section %}
+
+<div class="mx-auto max-w-6xl space-y-14 px-4 py-12">
+  <section aria-labelledby="a-venir">
+    <h2 id="a-venir" class="font-display text-2xl font-bold text-brand-900">{% translate "Upcoming" %}</h2>
+    {% if upcoming %}
+      <ul class="mt-6 grid gap-5 md:grid-cols-2">
+        {% for webinar in upcoming %}<li>{% include "components/webinar_card.html" %}</li>{% endfor %}
+      </ul>
+    {% else %}
+      <div class="mt-6 flex flex-col items-center gap-4 rounded-2xl border border-dashed border-stone-300 px-6 py-12 text-center">
+        <span class="flex size-16 items-center justify-center rounded-2xl bg-brand-50 text-brand-700">{% include "components/icon.html" with name="calendar" class="size-8" stroke="1.5" %}</span>
+        <p class="max-w-md font-semibold text-stone-900">{% translate "No webinar scheduled for now." %}</p>
+        <p class="max-w-md text-sm text-stone-600">{% translate "The next sessions will be announced here and in the news." %}</p>
+      </div>
+    {% endif %}
+  </section>
+
+  {% if past %}
+    <section aria-labelledby="passes">
+      <h2 id="passes" class="font-display text-2xl font-bold text-brand-900">{% translate "Past webinars" %}</h2>
+      <ul class="mt-6 grid gap-5 md:grid-cols-2">
+        {% for webinar in past %}<li>{% include "components/webinar_card.html" %}</li>{% endfor %}
+      </ul>
+      {% include "components/pagination.html" %}
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

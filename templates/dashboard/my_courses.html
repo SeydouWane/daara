@@ -1,0 +1,44 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "My courses" %} — DAARA{% endblock %}
+
+{% block dashboard_content %}
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <p class="eyebrow text-brand-700">{% translate "My space" %}</p>
+    <h1 class="mt-2 font-display text-3xl font-bold text-brand-900">{% translate "My courses" %}</h1>
+  </div>
+  <a href="{% url 'training:list' %}" class="inline-flex items-center gap-1.5 rounded-lg px-4 py-2.5 text-sm font-semibold text-brand-800 ring-1 ring-brand-100 hover:bg-brand-50">{% translate "Browse the courses" %}{% include "components/icon.html" with name="arrow" class="size-4" %}</a>
+</div>
+
+{% if enrollments %}
+  <ul class="mt-8 space-y-4">
+    {% for row in enrollments %}
+      {% with enrollment=row.enrollment course=row.enrollment.course %}
+        <li class="flex flex-wrap items-center gap-5 rounded-2xl border border-stone-200 p-5">
+          <div class="min-w-0 flex-1">
+            <a href="{{ course.get_absolute_url }}" class="font-semibold text-stone-900 hover:text-brand-800 hover:underline">{{ course.title }}</a>
+            <p class="mt-1 text-sm text-stone-500">{% blocktranslate with date=enrollment.enrolled_at|date:"j F Y" %}Enrolled on {{ date }}{% endblocktranslate %}{% if enrollment.completed_at %} · {% blocktranslate with date=enrollment.completed_at|date:"j F Y" %}completed on {{ date }}{% endblocktranslate %}{% endif %}</p>
+            <div class="mt-3 flex items-center gap-3">
+              <div class="h-2 w-full max-w-xs overflow-hidden rounded-full bg-stone-100" role="progressbar" aria-valuenow="{{ row.progress }}" aria-valuemin="0" aria-valuemax="100" aria-label="{% translate 'Progress' %}"><div class="h-full rounded-full bg-brand-700" style="width: {{ row.progress }}%"></div></div>
+              <span class="text-sm font-semibold text-brand-900">{{ row.progress }} %</span>
+            </div>
+          </div>
+          {% if enrollment.certificate %}
+            <a href="{{ enrollment.certificate.get_absolute_url }}" class="inline-flex items-center gap-2 rounded-xl bg-ochre-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-ochre-800">{% include "components/icon.html" with name="award" class="size-4" %}{% translate "Certificate" %}</a>
+          {% else %}
+            <a href="{{ course.get_absolute_url }}" class="inline-flex items-center gap-2 rounded-xl bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800">{% translate "Continue" %}</a>
+          {% endif %}
+        </li>
+      {% endwith %}
+    {% endfor %}
+  </ul>
+{% else %}
+  <div class="mt-8 flex flex-col items-center gap-4 rounded-2xl border border-dashed border-stone-300 px-6 py-14 text-center">
+    <span class="flex size-16 items-center justify-center rounded-2xl bg-brand-50 text-brand-700">{% include "components/icon.html" with name="cap" class="size-8" stroke="1.5" %}</span>
+    <p class="max-w-md font-semibold text-stone-900">{% translate "You are not enrolled in any course yet." %}</p>
+    <a href="{% url 'training:list' %}" class="text-sm font-semibold text-brand-700 hover:underline">{% translate "Browse the courses" %}</a>
+  </div>
+{% endif %}
+{% endblock %}

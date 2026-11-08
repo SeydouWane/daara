@@ -1,0 +1,38 @@
+{% load i18n %}{% comment %}Questions d'un test, avec son formulaire et les bonnes réponses marquées.{% endcomment %}
+<section aria-labelledby="questions" class="{% if first %}mt-8{% else %}mt-14{% endif %}">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h2 id="questions" class="font-display text-2xl font-bold text-brand-900">{% translate "Questions" %}</h2>
+      <p class="mt-1 max-w-2xl text-sm text-stone-600">{% translate "Each question is worth one point. A question is right when exactly the correct answers are ticked." %}</p>
+    </div>
+    {% if object %}
+      <a href="{% url 'dashboard:manage_add' 'questions' %}?quiz={{ object.pk }}" class="inline-flex items-center gap-2 rounded-lg bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800"><span aria-hidden="true" class="text-lg leading-none">+</span>{% translate "Add a question" %}</a>
+    {% endif %}
+  </div>
+
+  {% if not object %}
+    <p class="mt-6 rounded-2xl border border-dashed border-stone-300 p-8 text-center text-stone-600">{% translate "Save the test to add its questions." %}</p>
+  {% else %}
+    <ol class="mt-6 space-y-3">
+      {% for question in object.questions.all %}
+        <li class="rounded-2xl border border-stone-200 p-5">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <a href="{% url 'dashboard:manage_edit' 'questions' question.pk %}" class="min-w-0 flex-1 font-medium text-stone-900 hover:text-brand-800 hover:underline">{{ forloop.counter }}. {{ question.text|truncatechars:160 }}</a>
+            <span class="rounded-full bg-stone-100 px-2.5 py-1 text-xs text-stone-600">{{ question.get_kind_display }}</span>
+          </div>
+          <ul class="mt-3 space-y-1 text-sm">
+            {% for choice in question.choices.all %}
+              <li class="flex items-start gap-2 {% if choice.is_correct %}font-medium text-brand-800{% else %}text-stone-600{% endif %}">
+                {% if choice.is_correct %}{% include "components/icon.html" with name="check" class="mt-0.5 size-4 flex-none" %}<span class="sr-only">{% translate "Correct answer:" %}</span>{% else %}<span class="mt-0.5 size-4 flex-none" aria-hidden="true">·</span>{% endif %}{{ choice.text }}
+              </li>
+            {% empty %}
+              <li class="text-red-700">{% translate "No answer yet." %}</li>
+            {% endfor %}
+          </ul>
+        </li>
+      {% empty %}
+        <li class="rounded-2xl border border-dashed border-stone-300 p-8 text-center text-stone-600">{% translate "No question yet." %}</li>
+      {% endfor %}
+    </ol>
+  {% endif %}
+</section>

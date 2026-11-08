@@ -19,6 +19,8 @@ class Link:
     label: str
     url_name: str
     page_slug: str = ""
+    icon: str = ""  # nom d'une icône de components/icon.html, affichée devant le libellé
+    query: str = ""  # filtre ajouté à l'adresse, ex. status=ongoing
 
 
 @dataclass(frozen=True)
@@ -45,8 +47,12 @@ MAIN_MENU = (
             Link(_("Publications"), "research:publications"),
             Link(_("Datasets"), "research:datasets"),
             Link(_("Models and code"), "research:models"),
-            Link(_("Projects"), "projects:list"),
         ),
+    ),
+    # Lien direct, avec son icône, plutôt qu'une entrée du menu Recherche.
+    Menu(
+        _("Ongoing projects"),
+        (Link(_("Ongoing projects"), "projects:list", icon="rocket", query="status=ongoing"),),
     ),
     Menu(_("Members"), (Link(_("Members"), "directory:list"),)),
     Menu(
@@ -73,14 +79,15 @@ def _resolve(links, published, current_path):
         if link.page_slug and link.page_slug not in published:
             continue
         try:
-            url = reverse(link.url_name)
+            path = reverse(link.url_name)
         except NoReverseMatch:
-            url = None  # module à venir
+            path = None  # module à venir
         resolved.append(
             {
                 "label": link.label,
-                "url": url,
-                "current": url is not None and current_path.startswith(url),
+                "url": f"{path}?{link.query}" if path and link.query else path,
+                "icon": link.icon,
+                "current": path is not None and current_path.startswith(path),
             }
         )
     return resolved

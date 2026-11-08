@@ -37,7 +37,7 @@ def test_sidebar_merges_every_role(client, make_user, axis):
     )
     client.force_login(user)
     labels = sidebar_labels(client.get("/en/dashboard/"))
-    assert labels == {"Overview", "My profile", "Validation queue", "Indicators"}
+    assert labels == {"Overview", "My profile", "My courses", "Validation queue", "Indicators"}
 
 
 def test_editor_sidebar_adds_the_public_site(client, make_user):
@@ -58,7 +58,7 @@ def test_phd_student_cannot_open_the_validation_queue(client, make_user):
 def test_observer_sees_indicators_only(client, make_user):
     client.force_login(make_user("fatou", Role.OBSERVER))
     labels = sidebar_labels(client.get("/en/dashboard/"))
-    assert labels == {"Overview", "Indicators"}
+    assert labels == {"Overview", "My courses", "Indicators"}
     assert client.get("/en/dashboard/indicators/").status_code == 200
 
 
@@ -92,3 +92,18 @@ def test_translations_list_contents_written_in_one_language(client, make_user):
     response = client.get("/en/dashboard/translations/")
     assert response.status_code == 200
     assert [item["missing"] for item in response.context["items"]] == [["en"]]
+
+
+def sidebar_sections(response):
+    return {str(section["title"]): section for section in response.context["sidebar"]}
+
+
+def test_management_sections_fold_until_one_of_their_pages_is_open(client, make_user):
+    client.force_login(make_user("admin", Role.ADMIN))
+    sections = sidebar_sections(client.get("/en/dashboard/"))
+    assert sections["My space"]["open"] and not sections["My space"]["collapsible"]
+    assert not sections["Training and news"]["open"] and not sections["Research"]["open"]
+    sections = sidebar_sections(client.get("/en/dashboard/manage/webinars/"))
+    assert sections["Training and news"]["open"] and not sections["Research"]["open"]
+    current = [link["label"] for link in sections["Training and news"]["links"] if link["current"]]
+    assert current == ["Webinars"]

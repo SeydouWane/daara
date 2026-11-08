@@ -36,9 +36,15 @@ class DashboardMixin(LoginRequiredMixin):
             raise PermissionDenied
         return super().dispatch(request, *args, **kwargs)
 
+    def sidebar_current(self):
+        """Adresse que le sidebar tient pour la page affichée ; par défaut, la page elle-même."""
+        return None
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["sidebar"] = navigation.sidebar(self.request.user, self.request.path)
+        context["sidebar"] = navigation.sidebar(
+            self.request.user, self.request.path, self.sidebar_current()
+        )
         context["assignments"] = active_assignments(self.request.user)
         return context
 
@@ -46,6 +52,22 @@ class DashboardMixin(LoginRequiredMixin):
 class HomeView(DashboardMixin, TemplateView):
     template_name = "dashboard/home.html"
     url_name = "dashboard:home"
+
+
+class MyCoursesView(DashboardMixin, TemplateView):
+    """Formations suivies par l'utilisateur : avancement, reprise, certificats."""
+
+    template_name = "dashboard/my_courses.html"
+    url_name = "dashboard:my_courses"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        enrollments = self.request.user.enrollments.select_related("course", "certificate")
+        context["enrollments"] = [
+            {"enrollment": enrollment, "progress": enrollment.progress()}
+            for enrollment in enrollments
+        ]
+        return context
 
 
 class ProfileView(DashboardMixin, UpdateView):
@@ -157,12 +179,17 @@ class ManageMixin(DashboardMixin):
     def has_access(self, user):
         return may(user, self.action, self.managed.model)
 
+    def sidebar_current(self):
+        # Un module ou une question éclaire le lien de sa formation.
+        return self.managed.root().list_url()
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        model, singleton = self.managed.model, self.managed.singleton
+        model, singleton, user = self.managed.model, self.managed.singleton, self.request.user
         context["managed"] = self.managed
-        context["can_add"] = not singleton and may(self.request.user, "add", model)
-        context["can_delete"] = not singleton and may(self.request.user, "delete", model)
+        context["can_add"] = not singleton and may(user, "add", model)
+        context["can_change"] = may(user, "change", model)
+        context["can_delete"] = not singleton and may(user, "delete", model)
         return context
 
 
@@ -173,6 +200,8 @@ class ManageListView(ManageMixin, ListView):
     def get(self, request, *args, **kwargs):
         if self.managed.singleton:
             return redirect(self.managed.edit_url(self.managed.model.load()))
+        if self.managed.parent:  # les éléments d'une formation se gèrent depuis sa page
+            return redirect(self.managed.root().list_url())
         return super().get(request, *args, **kwargs)
 
     def get_queryset(self):
@@ -207,15 +236,54 @@ class ManageEditView(ManageMixin, UpdateView):
             return None
         return get_object_or_404(self.managed.model, pk=self.kwargs["pk"])
 
+    def get_instance(self):
+        """Contenu modifié, ou nouveau contenu, rattaché à son parent s'il en a un : le
+        formulaire et la liste des réponses (ou des auteurs) partagent cet objet."""
+        if self.object is not None:
+            return self.object
+        if not hasattr(self, "_new"):
+            self._new = self.managed.model()
+            if self.managed.parent:
+                pk = self.request.GET.get(self.managed.parent, "")
+                if not pk.isdigit():
+                    raise Http404
+                parent = get_object_or_404(self.managed.parent_model, pk=pk)
+                setattr(self._new, self.managed.parent, parent)
+        return self._new
+
+    def get_initial(self):
+        """Valeurs passées dans l'adresse (?module=…), et rang suivant pour un élément."""
+        initial = super().get_initial()
+        if self.object is not None:
+            return initial
+        fields = self.managed.form.base_fields
+        initial.update({name: value for name, value in self.request.GET.items() if name in fields})
+        if self.managed.parent and "order" in fields:
+            parent = getattr(self.get_instance(), self.managed.parent)
+            siblings = self.managed.model.objects.filter(**{self.managed.parent: parent})
+            initial["order"] = siblings.count() + 1
+        return initial
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["instance"] = self.get_instance()
+        return kwargs
+
     def get_formset(self):
         if self.managed.formset is None:
             return None
         data = (self.request.POST, self.request.FILES) if self.request.method == "POST" else ()
-        instance = self.object or self.managed.model()
-        return self.managed.formset(*data, instance=instance, prefix="authors")
+        return self.managed.formset(
+            *data, instance=self.get_instance(), prefix=self.managed.formset_prefix
+        )
 
     def get_context_data(self, **kwargs):
+        instance = self.get_instance()
         kwargs.setdefault("formset", self.get_formset())
+        kwargs["trail"] = self.managed.trail(instance)
+        kwargs["return_url"] = (
+            self.managed.return_url(instance) if not self.managed.singleton else None
+        )
         return super().get_context_data(**kwargs)
 
     def post(self, request, *args, **kwargs):
@@ -244,7 +312,7 @@ class ManageEditView(ManageMixin, UpdateView):
         messages.success(self.request, _("“%(object)s” has been saved.") % {"object": obj})
         if self.managed.singleton or "continue" in self.request.POST:
             return redirect(self.managed.edit_url(obj))
-        return redirect(self.managed.list_url())
+        return redirect(self.managed.return_url(obj))
 
 
 class ManageDeleteView(ManageMixin, TemplateView):
@@ -258,11 +326,17 @@ class ManageDeleteView(ManageMixin, TemplateView):
         return get_object_or_404(self.managed.model, pk=self.kwargs["pk"])
 
     def get_context_data(self, **kwargs):
-        return super().get_context_data(object=self.get_object(), **kwargs)
+        obj = self.get_object()
+        return super().get_context_data(
+            object=obj,
+            trail=self.managed.trail(obj),
+            return_url=self.managed.return_url(obj),
+            **kwargs,
+        )
 
     def post(self, request, *args, **kwargs):
         obj = self.get_object()
-        label = str(obj)
+        label, return_url = str(obj), self.managed.return_url(obj)
         if obj == request.user:
             messages.error(request, _("You cannot delete your own account."))
             return redirect(self.managed.edit_url(obj))
@@ -278,7 +352,7 @@ class ManageDeleteView(ManageMixin, TemplateView):
             )
             return redirect(self.managed.edit_url(obj))
         messages.success(request, _("“%(object)s” has been deleted.") % {"object": label})
-        return redirect(self.managed.list_url())
+        return redirect(return_url)
 
 
 class ActionLogView(DashboardMixin, ListView):

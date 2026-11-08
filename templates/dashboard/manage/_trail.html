@@ -1,0 +1,8 @@
+{% load i18n %}{% comment %}Fil d'Ariane d'une page « Gérer » : la liste, puis la formation, le module…{% endcomment %}
+<nav aria-label="{% translate 'Breadcrumb' %}" class="text-sm text-stone-500">
+  <ol class="flex flex-wrap items-center gap-1.5">
+    {% for label, url in trail %}
+      <li class="flex items-center gap-1.5">{% if not forloop.first %}<span aria-hidden="true">/</span>{% endif %}<a href="{{ url }}" class="hover:text-brand-800 hover:underline">{{ label|truncatechars:50 }}</a></li>
+    {% endfor %}
+  </ol>
+</nav>

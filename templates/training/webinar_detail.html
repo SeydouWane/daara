@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% load i18n daara %}
+
+{% block title %}{{ webinar.title|truncatechars:60 }} — DAARA{% endblock %}
+{% block meta %}<meta name="description" content="{{ webinar.summary }}">{% endblock %}
+
+{% block content %}
+<div class="hero-glow relative overflow-hidden text-white">
+  <div class="pattern-dots absolute inset-0" aria-hidden="true"></div>
+  <div class="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:py-16 {% if webinar.image %}md:grid-cols-[3fr_2fr]{% endif %}">
+    <div>
+      <nav aria-label="{% translate 'Breadcrumb' %}" class="text-sm text-white/70">
+        <ol class="flex flex-wrap gap-2">
+          <li><a href="{% url 'core:home' %}" class="hover:text-white hover:underline">{% translate "Home" %}</a></li>
+          <li aria-hidden="true">/</li>
+          <li><a href="{% url 'training:webinars' %}" class="hover:text-white hover:underline">{% translate "Webinars" %}</a></li>
+        </ol>
+      </nav>
+      <div class="mt-5 flex flex-wrap items-center gap-2 text-xs">
+        {% if webinar.status == "cancelled" %}<span class="rounded-full bg-red-600 px-2.5 py-1 font-semibold">{% translate "Cancelled" %}</span>{% elif webinar.status == "draft" %}<span class="rounded-full bg-ochre-500 px-2.5 py-1 font-semibold text-stone-950">{{ webinar.get_status_display }}</span>{% endif %}
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 font-medium ring-1 ring-white/25">{% include "components/icon.html" with name="calendar" class="size-3.5" %}{{ webinar.starts_at|date:"l j F Y" }} · {{ webinar.starts_at|time:"H:i" }} GMT</span>
+        <span class="rounded-full bg-white/15 px-2.5 py-1 font-medium ring-1 ring-white/25">{% blocktranslate with minutes=webinar.duration_minutes %}{{ minutes }} min{% endblocktranslate %}</span>
+        {% if webinar.language %}<span class="rounded-full bg-white/15 px-2.5 py-1 font-semibold uppercase ring-1 ring-white/25">{{ webinar.language }}</span>{% endif %}
+      </div>
+      <h1 class="mt-4 max-w-3xl font-display text-3xl font-bold leading-tight sm:text-4xl">{{ webinar.title }}</h1>
+      <p class="mt-5 max-w-2xl text-lg text-white/85">{{ webinar.summary }}</p>
+    </div>
+    {% if webinar.image %}
+      <div class="overflow-hidden rounded-2xl shadow-2xl ring-1 ring-white/20">
+        {% responsive_image webinar.image webinar.IMAGE_WIDTHS "(min-width: 768px) 40vw, 100vw" alt=webinar.image_alt css_class="aspect-[4/3] w-full object-cover" eager=True %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="mx-auto grid max-w-6xl gap-12 px-4 py-14 lg:grid-cols-[1fr_22rem]">
+  <div class="min-w-0 space-y-12">
+    {% if webinar.description %}
+      <section aria-labelledby="presentation">
+        <h2 id="presentation" class="font-display text-2xl font-bold text-brand-900">{% translate "About the webinar" %}</h2>
+        {% if fallback %}<p class="mt-4 inline-flex items-center gap-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-stone-800 ring-1 ring-ochre-500/40">{% include "components/icon.html" with name="globe" class="size-4" %}{{ fallback.message }}</p>{% endif %}
+        <div class="prose mt-4"{% if fallback %} lang="{{ fallback.lang }}"{% endif %}>{{ webinar.description|render_markdown }}</div>
+      </section>
+    {% endif %}
+
+    {% with speakers=webinar.speakers.all guests=webinar.guest_speaker_list %}
+      {% if speakers or guests %}
+        <section aria-labelledby="intervenants">
+          <h2 id="intervenants" class="font-display text-2xl font-bold text-brand-900">{% translate "Speakers" %}</h2>
+          <ul class="mt-6 grid gap-4 sm:grid-cols-2">
+            {% for member in speakers %}
+              <li>
+                <a href="{{ member.get_absolute_url }}" class="flex items-center gap-4 rounded-2xl border border-stone-200 p-4 transition hover:border-brand-600 hover:shadow-md">
+                  {% include "components/member_avatar.html" with size="sm" %}
+                  <span><span class="block font-semibold text-stone-900">{{ member }}</span>{% if member.position %}<span class="text-sm text-stone-600">{{ member.position }}</span>{% endif %}</span>
+                </a>
+              </li>
+            {% endfor %}
+            {% for name in guests %}
+              <li class="flex items-center gap-4 rounded-2xl border border-stone-200 p-4">
+                <span class="flex size-14 flex-none items-center justify-center rounded-full bg-stone-100 text-stone-500" aria-hidden="true">{% include "components/icon.html" with name="users" class="size-6" %}</span>
+                <span><span class="block font-semibold text-stone-900">{{ name }}</span><span class="text-sm text-stone-600">{% translate "Guest speaker" %}</span></span>
+              </li>
+            {% endfor %}
+          </ul>
+        </section>
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  <aside class="space-y-6 lg:sticky lg:top-6 lg:self-start">
+    <div class="rounded-2xl border border-stone-200 p-5 shadow-sm">
+      {% if webinar.status == "cancelled" %}
+        <p class="font-semibold text-red-800">{% translate "This webinar has been cancelled." %}</p>
+      {% elif webinar.is_past %}
+        <p class="font-semibold text-stone-900">{% translate "This webinar has taken place." %}</p>
+        {% if webinar.recording_url %}
+          <a href="{{ webinar.recording_url }}" rel="noopener" class="mt-4 flex items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 py-3 font-semibold text-white hover:bg-brand-800">{% include "components/icon.html" with name="play" class="size-5" %}{% translate "Watch the replay" %}</a>
+        {% else %}
+          <p class="mt-1 text-sm text-stone-600">{% translate "The replay will be published here." %}</p>
+        {% endif %}
+      {% elif show_join_link %}
+        {% if registered %}<p class="flex items-center gap-2 font-semibold text-brand-800">{% include "components/icon.html" with name="check" class="size-5" %}{% translate "You are registered." %}</p>{% endif %}
+        <a href="{{ webinar.join_url }}" rel="noopener" class="mt-4 flex items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 py-3 font-semibold text-white hover:bg-brand-800">{% translate "Join the webinar" %}{% include "components/icon.html" with name="external" class="size-4" %}</a>
+        <p class="mt-2 text-xs text-stone-500">{% translate "The link opens the video-conference room." %}</p>
+      {% elif registered %}
+        <p class="flex items-center gap-2 font-semibold text-brand-800">{% include "components/icon.html" with name="check" class="size-5" %}{% translate "You are registered." %}</p>
+        <p class="mt-1 text-sm text-stone-600">{% translate "The connection link will be sent to you before the webinar." %}</p>
+      {% elif form %}
+        <h2 class="font-semibold text-stone-900">{% translate "Register" %}</h2>
+        <p class="mt-1 text-sm text-stone-600">{% translate "Free. You will receive the connection link by email." %}</p>
+        <form method="post" class="mt-4 space-y-4" novalidate>
+          {% csrf_token %}
+          {% for field in form %}
+            {% if field.name == "consent" %}
+              <label class="flex items-start gap-2.5 text-sm text-stone-700">{{ field }}<span>{{ field.label }}</span></label>
+              {% if field.errors %}<p class="text-sm text-red-700" role="alert">{{ field.errors|join:" " }}</p>{% endif %}
+            {% else %}
+              <div>
+                <label for="{{ field.id_for_label }}" class="block text-sm font-medium text-stone-800">{{ field.label }}{% if field.field.required %}<span class="text-red-700" aria-hidden="true"> *</span>{% endif %}</label>
+                {{ field }}
+                {% if field.errors %}<p class="mt-1 text-sm text-red-700" role="alert">{{ field.errors|join:" " }}</p>{% endif %}
+              </div>
+            {% endif %}
+          {% endfor %}
+          <button type="submit" class="w-full rounded-xl bg-brand-700 px-4 py-3 font-semibold text-white hover:bg-brand-800">{% translate "Register for the webinar" %}</button>
+          <p class="text-xs text-stone-500">{% translate "Your details are only used for this webinar." %} {% if site_settings.contact_email %}{% blocktranslate with email=site_settings.contact_email %}To have them deleted, write to {{ email }}.{% endblocktranslate %}{% endif %}</p>
+        </form>
+      {% elif webinar.registration_required %}
+        <p class="font-semibold text-stone-900">{% translate "Registration is closed." %}</p>
+        {% if webinar.is_full %}<p class="mt-1 text-sm text-stone-600">{% translate "All seats have been taken." %}</p>{% endif %}
+      {% endif %}
+      {% if webinar.status != "cancelled" and not webinar.is_past %}
+        <a href="{% url 'training:webinar_calendar' webinar.slug %}" class="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:underline">{% include "components/icon.html" with name="calendar" class="size-4" %}{% translate "Add to my calendar" %}</a>
+      {% endif %}
+    </div>
+
+    {% if webinar.slides_url or webinar.doi %}
+      <dl class="space-y-4 rounded-2xl border border-stone-200 p-5 text-sm">
+        {% if webinar.slides_url %}<div><dt class="text-stone-500">{% translate "Slides" %}</dt><dd class="mt-0.5 font-medium"><a href="{{ webinar.slides_url }}" rel="noopener" class="text-brand-700 hover:underline">{% translate "Download the slides" %}</a></dd></div>{% endif %}
+        {% if webinar.doi %}<div><dt class="text-stone-500">DOI</dt><dd class="mt-0.5 font-medium"><a href="{{ webinar.doi_url }}" rel="noopener" class="break-all text-brand-700 hover:underline">{{ webinar.doi }}</a></dd></div>{% endif %}
+      </dl>
+    {% endif %}
+    {% if webinar.axis %}<p class="text-sm text-stone-600">{% translate "Research axis:" %} <a href="{{ webinar.axis.get_absolute_url }}" class="font-medium text-brand-700 hover:underline">{{ webinar.axis }}</a></p>{% endif %}
+    <a href="{% url 'training:webinars' %}" class="inline-flex items-center gap-1.5 text-sm font-medium text-brand-700 hover:underline">{% translate "All webinars" %}</a>
+  </aside>
+</div>
+{% endblock %}

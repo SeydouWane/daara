@@ -1,0 +1,15 @@
+{% load i18n %}{% comment %}Encart d'un test en fin de séquence : test, label ; final : test final.{% endcomment %}
+<div class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border p-5 {% if final %}border-ochre-200 bg-ochre-50/60{% else %}border-stone-200 bg-stone-50{% endif %}">
+  <p class="flex items-center gap-3">
+    <span class="flex size-11 flex-none items-center justify-center rounded-xl bg-white text-ochre-700 ring-1 ring-ochre-200">{% include "components/icon.html" with name=final|yesno:"award,quiz" class="size-5" %}</span>
+    <span>
+      <span class="block text-xs font-semibold uppercase tracking-wide text-ochre-800">{{ label }}</span>
+      <span class="font-semibold text-stone-900">{{ test.title }}</span>
+    </span>
+  </p>
+  {% if test.pk in passed %}
+    <a href="{% url 'training:quiz' course.slug test.pk %}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-800 hover:underline">{% include "components/icon.html" with name="check" class="size-4" %}{% translate "Passed" %}</a>
+  {% else %}
+    <a href="{% url 'training:quiz' course.slug test.pk %}" class="inline-flex items-center gap-2 rounded-xl bg-ochre-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-ochre-800">{% translate "Take the test" %}{% include "components/icon.html" with name="arrow" class="size-4" %}</a>
+  {% endif %}
+</div>

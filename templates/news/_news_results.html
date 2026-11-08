@@ -1,0 +1,17 @@
+{% load i18n %}
+<p class="text-sm text-stone-600">{% blocktranslate count counter=paginator.count %}{{ counter }} item{% plural %}{{ counter }} items{% endblocktranslate %}</p>
+
+{% if items %}
+  <ul class="mt-4 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+    {% for item in items %}<li>{% include "components/news_card.html" %}</li>{% endfor %}
+  </ul>
+  {% include "components/pagination.html" %}
+{% elif filters.q or filters.kind %}
+  <p class="mt-4 rounded-xl border border-dashed border-stone-300 p-8 text-center text-stone-600">{% translate "Nothing matches these filters." %}</p>
+{% else %}
+  <div class="mt-4 flex flex-col items-center gap-4 rounded-2xl border border-dashed border-stone-300 px-6 py-14 text-center">
+    <span class="flex size-16 items-center justify-center rounded-2xl bg-brand-50 text-brand-700">{% include "components/icon.html" with name="megaphone" class="size-8" stroke="1.5" %}</span>
+    <p class="max-w-md font-semibold text-stone-900">{% translate "The first news will be published soon." %}</p>
+    <p class="max-w-md text-sm text-stone-600">{% translate "Team news, events and calls for applications will appear here." %}</p>
+  </div>
+{% endif %}

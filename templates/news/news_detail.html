@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% load i18n daara %}
+
+{% block title %}{{ item.title|truncatechars:60 }} — DAARA{% endblock %}
+{% block meta %}<meta name="description" content="{{ item.summary }}">{% endblock %}
+
+{% block content %}
+<div class="hero-glow relative overflow-hidden text-white">
+  <div class="pattern-dots absolute inset-0" aria-hidden="true"></div>
+  <div class="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:py-16 {% if item.image %}md:grid-cols-[3fr_2fr]{% endif %}">
+    <div>
+      <nav aria-label="{% translate 'Breadcrumb' %}" class="text-sm text-white/70">
+        <ol class="flex flex-wrap gap-2">
+          <li><a href="{% url 'core:home' %}" class="hover:text-white hover:underline">{% translate "Home" %}</a></li>
+          <li aria-hidden="true">/</li>
+          <li><a href="{% url 'news:list' %}" class="hover:text-white hover:underline">{% translate "News and calls" %}</a></li>
+        </ol>
+      </nav>
+      <div class="mt-5 flex flex-wrap items-center gap-2 text-xs">
+        {% if item.status != "published" %}<span class="rounded-full bg-ochre-500 px-2.5 py-1 font-semibold text-stone-950">{{ item.get_status_display }}</span>{% endif %}
+        <span class="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 font-medium ring-1 ring-white/25">{% if item.is_call %}{% include "components/icon.html" with name="megaphone" class="size-3.5" %}{% endif %}{{ item.get_kind_display }}</span>
+        <time datetime="{{ item.published_on|date:'Y-m-d' }}" class="font-medium text-white/80">{{ item.published_on|date:"j F Y" }}</time>
+      </div>
+      <h1 class="mt-4 max-w-3xl font-display text-3xl font-bold leading-tight sm:text-4xl">{{ item.title }}</h1>
+      <p class="mt-5 max-w-2xl text-lg text-white/85">{{ item.summary }}</p>
+    </div>
+    {% if item.image %}
+      <div class="overflow-hidden rounded-2xl shadow-2xl ring-1 ring-white/20">
+        {% responsive_image item.image item.IMAGE_WIDTHS "(min-width: 768px) 40vw, 100vw" alt=item.image_alt css_class="aspect-[4/3] w-full object-cover" eager=True %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="mx-auto grid max-w-6xl gap-12 px-4 py-14 lg:grid-cols-[1fr_18rem]">
+  <article class="min-w-0">
+    {% if fallback %}<p class="inline-flex items-center gap-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-stone-800 ring-1 ring-ochre-500/40">{% include "components/icon.html" with name="globe" class="size-4" %}{{ fallback.message }}</p>{% endif %}
+    {% if item.body %}<div class="prose mt-4"{% if fallback %} lang="{{ fallback.lang }}"{% endif %}>{{ item.body|render_markdown }}</div>{% endif %}
+  </article>
+
+  <aside class="space-y-6 lg:sticky lg:top-6 lg:self-start">
+    {% if item.is_call or item.link %}
+      <div class="rounded-2xl border p-5 {% if item.is_call %}border-ochre-200 bg-ochre-50/60{% else %}border-stone-200{% endif %}">
+        {% if item.is_call %}
+          {% if item.deadline %}
+            <p class="text-sm font-semibold text-stone-500">{% translate "Deadline" %}</p>
+            <p class="mt-1 font-display text-xl font-bold {% if item.is_open %}text-ochre-800{% else %}text-stone-500{% endif %}">{{ item.deadline|date:"j F Y" }}</p>
+            {% if not item.is_open %}<p class="mt-1 text-sm text-stone-600">{% translate "This call is closed." %}</p>{% endif %}
+          {% else %}
+            <p class="text-sm text-stone-600">{% translate "Open call, without a deadline." %}</p>
+          {% endif %}
+        {% endif %}
+        {% if item.link %}
+          <a href="{{ item.link }}" rel="noopener" class="mt-4 flex items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 py-3 font-semibold text-white hover:bg-brand-800">{% if item.is_call and item.is_open %}{% translate "Read the call and apply" %}{% else %}{% translate "Learn more" %}{% endif %}{% include "components/icon.html" with name="external" class="size-4" %}</a>
+        {% endif %}
+      </div>
+    {% endif %}
+    {% if item.axis %}<p class="text-sm text-stone-600">{% translate "Research axis:" %} <a href="{{ item.axis.get_absolute_url }}" class="font-medium text-brand-700 hover:underline">{{ item.axis }}</a></p>{% endif %}
+    {% if more %}
+      <div>
+        <p class="text-sm font-semibold text-stone-500">{% translate "Also in the news" %}</p>
+        <ul class="mt-3 space-y-3">
+          {% for other in more %}
+            <li><a href="{{ other.get_absolute_url }}" class="block rounded-xl border border-stone-200 p-3 text-sm font-medium text-stone-900 hover:border-brand-600 hover:text-brand-800">{{ other.title }}<span class="mt-1 block text-xs font-normal text-stone-500">{{ other.get_kind_display }} · {{ other.published_on|date:"j F Y" }}</span></a></li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+    <a href="{% url 'news:list' %}" class="inline-flex items-center gap-1.5 text-sm font-medium text-brand-700 hover:underline">{% translate "All news and calls" %}</a>
+  </aside>
+</div>
+{% endblock %}
