@@ -5,6 +5,7 @@ from django.contrib import messages
 from django.contrib.admin.models import ADDITION, CHANGE, DELETION, LogEntry
 from django.contrib.admin.utils import construct_change_message
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.views import PasswordChangeView
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models import ProtectedError
@@ -20,7 +21,7 @@ from apps.members.permissions import active_assignments, may, may_publish, publi
 from apps.projects.models import Project
 
 from . import indicators, manage, navigation
-from .forms import ProfileForm
+from .forms import INPUT_CLASSES, ProfileForm
 
 
 def private_statuses(model):
@@ -100,6 +101,28 @@ class HomeView(DashboardMixin, TemplateView):
         if navigation.is_allowed(user, "dashboard:indicators"):
             context["team"] = indicators.team()
         return context
+
+
+class PasswordView(DashboardMixin, PasswordChangeView):
+    """Changement de mot de passe, pour tout compte connecté."""
+
+    template_name = "dashboard/password.html"
+    url_name = "dashboard:password"
+    success_url = reverse_lazy("dashboard:password")
+
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        for name, field in form.fields.items():
+            field.widget.attrs["class"] = INPUT_CLASSES
+            field.widget.attrs["autocomplete"] = (
+                "current-password" if name == "old_password" else "new-password"
+            )
+        return form
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        messages.success(self.request, _("Your password has been changed."))
+        return response
 
 
 class MyCoursesView(DashboardMixin, TemplateView):

@@ -88,6 +88,7 @@ SECTIONS = (
             Link(_("Overview"), "dashboard:home", _everyone),
             Link(_("My profile"), "dashboard:profile", _has_profile),
             Link(_("My courses"), "dashboard:my_courses", _everyone),
+            Link(_("Password"), "dashboard:password", _everyone),
         ),
     ),
     Section(

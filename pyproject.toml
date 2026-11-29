@@ -28,3 +28,7 @@ addopts = "--strict-markers"
 [tool.coverage.run]
 source = ["apps", "config"]
 omit = ["**/migrations/*"]
+
+[tool.vercel.scripts]
+# Tailwind, traductions et fichiers statiques (voir le script).
+build = "python scripts/vercel_build.py"

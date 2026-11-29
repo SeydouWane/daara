@@ -24,3 +24,10 @@ node_modules/
 
 # Claude Code : réglages personnels
 .claude/settings.local.json
+
+# Vercel : liaison du projet et variables téléchargées (vercel link, vercel env pull)
+.vercel
+.env*
+!.env.example
+
+.env*

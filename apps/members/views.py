@@ -1,9 +1,27 @@
+from django.contrib import messages
+from django.contrib.auth import views as auth_views
 from django.db.models import Prefetch, Q
+from django.urls import reverse_lazy
+from django.utils.translation import gettext_lazy as _
 from django.views.generic import DetailView, ListView
 
 from apps.core.i18n import fallback_notice
 
 from .models import Affiliation, Axis, Grade, Institution, Member
+
+
+class SetPasswordView(auth_views.PasswordResetConfirmView):
+    """Premier mot de passe d'un compte invité, par lien personnel à durée limitée
+    (PASSWORD_RESET_TIMEOUT). Une fois choisi, la personne est connectée à son espace."""
+
+    template_name = "members/password_set.html"
+    post_reset_login = True
+    success_url = reverse_lazy("dashboard:home")
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        messages.success(self.request, _("Your password is set. Welcome to DAARA."))
+        return response
 
 
 def _members():

@@ -1,0 +1,19 @@
+# Fichiers jamais envoyés à Vercel par `vercel deploy` (le déploiement Git suit .gitignore).
+.env
+.env.*
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+node_modules/
+/static/dist/
+/staticfiles/
+/media/
+/a_importer/
+/images/
+.claude/
+.github/
+*.mo

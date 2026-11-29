@@ -41,6 +41,7 @@ def test_sidebar_merges_every_role(client, make_user, axis):
         "Overview",
         "My profile",
         "My courses",
+        "Password",
         "Validation queue",
         "Indicators",
         # Contenus de l'équipe, en lecture pour tous ses membres.
@@ -73,7 +74,7 @@ def test_phd_student_cannot_open_the_validation_queue(client, make_user):
 def test_observer_sees_indicators_only(client, make_user):
     client.force_login(make_user("fatou", Role.OBSERVER))
     labels = sidebar_labels(client.get("/en/dashboard/"))
-    assert labels == {"Overview", "My courses", "Indicators"}
+    assert labels == {"Overview", "My courses", "Password", "Indicators"}
     assert client.get("/en/dashboard/indicators/").status_code == 200
 
 

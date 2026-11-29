@@ -8,3 +8,5 @@ gunicorn>=23,<24
 markdown>=3.6,<4
 Pillow>=10.4,<13
 nh3>=0.2.17,<1
+# Compilation des traductions sans GNU gettext (build Vercel, scripts/vercel_build.py).
+polib>=1.2,<2

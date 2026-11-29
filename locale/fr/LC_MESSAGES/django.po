@@ -3977,6 +3977,51 @@ msgstr "Les prochaines séances seront annoncées ici et dans les actualités."
 msgid "Past webinars"
 msgstr "Webinaires passés"
 
+#: apps/members/views.py
+msgid "Your password is set. Welcome to DAARA."
+msgstr "Votre mot de passe est enregistré. Bienvenue sur DAARA."
+
+#: templates/members/password_set.html
+msgid "Choose your password"
+msgstr "Choisissez votre mot de passe"
+
+#: templates/members/password_set.html
+#, python-format
+msgid ""
+"Your DAARA account: <strong>%(username)s</strong>. You will sign in with "
+"this identifier and the password you choose here."
+msgstr ""
+"Votre compte DAARA : <strong>%(username)s</strong>. Vous vous connecterez "
+"avec cet identifiant et le mot de passe choisi ici."
+
+#: templates/members/password_set.html templates/dashboard/password.html
+msgid "At least 12 characters, not too common and not only digits."
+msgstr "Au moins 12 caractères, pas trop courant et pas uniquement des chiffres."
+
+#: templates/members/password_set.html
+msgid "Save my password"
+msgstr "Enregistrer mon mot de passe"
+
+#: templates/members/password_set.html
+msgid "This link is no longer valid: it has expired or has already been used."
+msgstr "Ce lien n'est plus valable : il a expiré ou a déjà servi."
+
+#: templates/members/password_set.html
+msgid "Ask a DAARA administrator for a new one."
+msgstr "Demandez-en un nouveau à un administrateur de DAARA."
+
+#: apps/dashboard/navigation.py templates/dashboard/password.html
+msgid "Password"
+msgstr "Mot de passe"
+
+#: apps/dashboard/views.py
+msgid "Your password has been changed."
+msgstr "Votre mot de passe a été modifié."
+
+#: templates/dashboard/password.html
+msgid "Change my password"
+msgstr "Modifier mon mot de passe"
+
 #~ msgid "Share"
 #~ msgstr "Part"
 

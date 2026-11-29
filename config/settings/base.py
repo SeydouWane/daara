@@ -87,6 +87,10 @@ AUTH_USER_MODEL = "members.User"
 LOGIN_URL = "members:login"
 LOGIN_REDIRECT_URL = "dashboard:home"
 LOGOUT_REDIRECT_URL = "core:home"
+# Liens « choisir mon mot de passe » des comptes invités (commande `invite`).
+PASSWORD_RESET_TIMEOUT = 60 * 60 * 24 * 7
+# Adresse publique du site, pour les liens produits hors requête (commande `invite`).
+DAARA_BASE_URL = env("DAARA_BASE_URL", default="http://127.0.0.1:8000")
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {
