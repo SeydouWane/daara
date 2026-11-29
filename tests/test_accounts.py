@@ -143,3 +143,10 @@ def test_blob_storage_saves_with_a_stable_name():
     assert put.headers["X-add-random-suffix"] == "0"
     assert put.headers["X-content-type"] == "image/png"
     assert put.data == b"PNG"
+
+
+def test_blob_storage_sends_the_webp_type():
+    storage = VercelBlobStorage(token=TOKEN)
+    with mock.patch("apps.core.storage.urlopen", return_value=FakeResponse(b"{}")) as urlopen:
+        storage._save("renditions/members/photo-384w.webp", ContentFile(b"RIFF"))
+    assert urlopen.call_args.args[0].headers["X-content-type"] == "image/webp"

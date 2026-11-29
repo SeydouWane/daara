@@ -102,3 +102,15 @@ def test_french_interface_is_fully_translated():
         if re.search(r'^msgstr ""$', entry, re.M) and not re.search(r'^msgstr ""\n"', entry, re.M)
     ]
     assert untranslated == []
+
+
+def test_vercel_and_docker_install_the_same_dependencies():
+    """Vercel lit pyproject.toml, l'image Docker requirements/base.txt : mêmes dépendances."""
+    import tomllib
+
+    pyproject = tomllib.loads((settings.BASE_DIR / "pyproject.toml").read_text(encoding="utf-8"))
+    requirements = (settings.BASE_DIR / "requirements/base.txt").read_text(encoding="utf-8")
+    listed = {line.strip() for line in requirements.splitlines()} - {""}
+    assert set(pyproject["project"]["dependencies"]) == {
+        line for line in listed if not line.startswith("#")
+    }

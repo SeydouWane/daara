@@ -9,4 +9,5 @@ markdown>=3.6,<4
 Pillow>=10.4,<13
 nh3>=0.2.17,<1
 # Compilation des traductions sans GNU gettext (build Vercel, scripts/vercel_build.py).
+# Toute dépendance ajoutée ici va aussi dans pyproject.toml (lu par Vercel).
 polib>=1.2,<2

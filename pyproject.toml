@@ -3,6 +3,21 @@ name = "daara"
 version = "0.1.0"
 description = "DAARA — Data & AI Research Alliance for Africa"
 requires-python = ">=3.12"
+# Lues par Vercel ; Docker installe requirements/base.txt. Les deux listes restent identiques
+# (tests/test_core.py le vérifie).
+dependencies = [
+    "Django>=5.2,<5.3",
+    "django-environ>=0.11,<1",
+    "django-modeltranslation>=0.19,<1",
+    "psycopg[binary]>=3.2,<4",
+    "redis>=5,<7",
+    "whitenoise>=6.7,<7",
+    "gunicorn>=23,<24",
+    "markdown>=3.6,<4",
+    "Pillow>=10.4,<13",
+    "nh3>=0.2.17,<1",
+    "polib>=1.2,<2",
+]
 
 [tool.ruff]
 line-length = 100

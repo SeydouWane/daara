@@ -29,6 +29,12 @@ TIMEOUT = 30
 # régénérées à l'identique.
 CACHE_MAX_AGE = 60 * 60 * 24 * 365
 
+# Absents de la table de Python 3.12 quand le système n'a pas de /etc/mime.types : sans eux,
+# les déclinaisons WebP partiraient en application/octet-stream.
+mimetypes.add_type("image/webp", ".webp")
+mimetypes.add_type("image/avif", ".avif")
+mimetypes.add_type("image/svg+xml", ".svg")
+
 
 @deconstructible
 class VercelBlobStorage(Storage):
